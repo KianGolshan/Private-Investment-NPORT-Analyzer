@@ -109,7 +109,7 @@ export function ScopeBar({
                 key={y}
                 type="button"
                 aria-pressed={isPreset(y)}
-                aria-label={y === 'all' ? 'All dates' : `Last ${y} year${y === 1 ? '' : 's'}`}
+                aria-label={y === 'all' ? 'All dates' : `${y}Y: last ${y} year${y === 1 ? '' : 's'}`}
                 onClick={() => preset(y)}
               >
                 {y === 'all' ? 'All' : `${y}Y`}

@@ -14,29 +14,29 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@preact/signals": "^2.11.3",
-    "@tanstack/virtual-core": "^3.19.3",
+    "@preact/signals": "^2.12.0",
+    "@tanstack/virtual-core": "^3.22.2",
     "echarts": "^6.1.0",
     "preact": "^10.29.8",
     "preact-iso": "^2.12.2",
-    "preact-render-to-string": "^6.8.0",
+    "preact-render-to-string": "^6.8.4",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.64.0",
+    "@playwright/test": "^1.66.1",
     "@preact/preset-vite": "^2.10.6",
-    "@testing-library/preact": "^3.2.4",
-    "@types/node": "^24.19.2",
+    "@testing-library/preact": "^3.2.6",
+    "@types/node": "^24.19.5",
     "eslint": "^10.12.0",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.12.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
     "jsdom": "^29.1.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.2",
     "vite": "^8.3.4",
-    "vitest": "^5.0.4"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "node-html-parser": "^9.0.24"

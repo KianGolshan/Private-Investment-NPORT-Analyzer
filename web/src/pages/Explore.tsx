@@ -220,11 +220,12 @@ export default function Explore() {
     [shown]
   );
 
+  // the name carries the number shown, or a screen reader would only hear "drill into" (WCAG 2.5.3)
   const cellButton = (key: string | number | null, i: number, v: number | undefined, label: string) => (
     <button
       type="button"
       class={`cell-link ${isLevel(metric) ? '' : tone(v)}`}
-      aria-label={`${label}: drill into ${p?.periods[i]?.label}`}
+      aria-label={`${label}, ${p?.periods[i]?.label}: ${v ? fmt(v) : '—'}, drill in`}
       aria-pressed={dk === (key == null ? '_' : String(key)) && drillIdx === i}
       onClick={() => openDrill(key, i)}
     >
