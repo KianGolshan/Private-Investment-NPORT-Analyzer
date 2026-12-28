@@ -1,12 +1,12 @@
 # Vantage v2 Status
 
-**Phase:** **P14 is live** (sectors, industries and themes; PR #31 merged 2026-10-21, v2.4.0; ROADMAP §14). A full UI audit
-and its fixes (v2.4.1, [UI-COVERAGE.md](UI-COVERAGE.md)) merged 2026-10-22 (PR #35). P13
-W1–W4 are live (PR #30). Vantage is live at **https://vantage-kian.duckdns.org** (Oracle Cloud Always Free VM on Pay
+**Phase:** **P15 is live** (cost basis from N-CSR; PRs #41, #47 and #51 merged 2026-11-07; ROADMAP §15), on top of P14
+(sectors, v2.4.0) and P13. Vantage is live at **https://vantage-kian.duckdns.org** (Oracle Cloud Always Free VM on Pay
 As You Go, DuckDNS, HTTPS from Caddy, nightly SEC refresh, auto-deploy of every green commit on `main`;
 [DEPLOY.md](DEPLOY.md)). **`main` is protected:** changes go through a pull request with the CI checks green
-(`archive/v1` keeps v1). Waiting on the user: the Oracle security-list rule for SSH (DEPLOY.md 1A.6). Not started or
-deferred by choice: P7 (MCP server), P8's 30-night checkpoint. Next: the user's instructions (N-CSR pilot and big sample done 2026-10-28, see below; nothing applied). Weekly reviews 2026-11-05, 2026-11-17 and 2026-12-28 ([notes](reviews/LOG.md)) wait on one PR (it replaces #54).
+(`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). Waiting on
+the user: the Oracle security-list rule for SSH (DEPLOY.md 1A.6). Not started or deferred by choice: P7 (MCP server),
+P8's 30-night checkpoint. Next: the user's instructions.
 
 ## Phase tracker
 
@@ -22,6 +22,8 @@ deferred by choice: P7 (MCP server), P8's 30-night checkpoint. Next: the user's 
 - [x] P13: outside review (ROADMAP §13, [plan](plans/P13-outside-review.md)). W1–W4 live (PR #30).
 - [x] P14: sectors, industries and themes ([plan](plans/P14-sectors.md), ROADMAP §14). Live 2026-10-21 (PR #31).
       Labels made in session from the warehouse names; no paid model (the user's decision).
+- [x] P15: cost basis from N-CSR ([research](plans/ncsr-research.md), ROADMAP §15, ADR 0011). Live 2026-11-07; the
+      "Later" row (Morgan Stanley's other layouts, Fidelity ETFs, the vehicle proposal) is open.
 - [x] P11: engineering and security review remediation (ROADMAP §11). W1, W2, W3 live 2026-10-15; the user's
       Oracle SSH rule pending.
 
@@ -64,6 +66,20 @@ tag **`v1-archive`** (and branch `archive/v1`).
 On the server: `sudo vantage-run npm run doctor`; timers `vantage-nightly` (06:15 New York), `vantage-monthly` (3rd),
 `vantage-autodeploy` (5 min), `vantage-duckdns`. Units come from `setup.sh`, not from deploys; the live server also
 has `/etc/systemd/system/vantage-{nightly,monthly}.service.d/memory.conf` (5 GB cap, 3 GB heap; 2026-10-14).
+
+## Where things stand (2026-12-28, backlog cleared, dependency updates)
+
+- **Asked:** what is outstanding (data, git, pull requests); then merge the weekly review and clean up; then finish the
+  dependency updates.
+- **Live (PR #65, build `89d28b1`, generation 114):** the reviews of 2026-11-05, 2026-11-17 and 2026-12-28: 1,313
+  private operating companies (from 1,250). Market at 2026-10-31: 1,273 companies, $88,840,767,195, equal to the
+  review's figure; smoke 17/17. The data was never stale: refresh that morning, filings through 2026-12-23, bulk
+  2026q3, monthly check ok 2026-12-03, 20,655 N-CSR costs. PRs #46 and #54 landed with it; #59–#64 closed as covered.
+- **Branch `v2-deps-2026-12-28`:** the three dependency groups (#56, #57, #66) in one change. The newer axe-core found
+  controls whose spoken name left out the text shown (WCAG 2.5.3): the `1Y`/`3Y` presets, and every Explore cell,
+  which said "drill into" and never the number. Both now start from what is shown.
+- **Not checked:** why the live nightly ended "warn" (needs the server), and whether the SSH rule is in place.
+- **Next prompt:** "apply the vehicle proposal" ([plan](plans/ncsr-vehicle-identities.md)), or the user's instructions.
 
 ## Where things stand (2026-11-07, warrants filed as equity, branch `v2-warrant-labels`)
 
@@ -586,11 +602,10 @@ Everything known and not built (2026-10-14). Each item says why it waits.
 
 ## Next session
 
-> Vantage v2 is live at https://vantage-kian.duckdns.org. P13 (the 2026-10-18 outside review) W1–W4 are built on
-> `v2-review3-w1` (PR #30, v2.3.0) and wait for the user's merge. A separate study measures whether new private
-> companies can be admitted automatically (docs/plans/auto-admit-measurement.md, its own session). `main` is protected: work on a branch, open a pull request, merge when CI is green (the user
-> merges, or says to). Start with CLAUDE.md, this file and docs/ROADMAP.md. Waiting on the user: the Oracle
-> security-list rule for SSH (DEPLOY.md 1A.6); then their next instructions. Do not ask about off-site backups.
+> Vantage v2 is live at https://vantage-kian.duckdns.org, P15 included. `main` is protected: work on a branch, open a
+> pull request, merge when CI is green (the user merges, or says to). Start with CLAUDE.md, this file and
+> docs/ROADMAP.md. Waiting on the user: the Oracle security-list rule for SSH (DEPLOY.md 1A.6); then their next
+> instructions. Do not ask about off-site backups.
 > Server: `ssh ubuntu@129.146.24.191`; `sudo vantage-run npm run doctor`; a server-side change ships with
 > `cd ~/vantage-setup && git pull && sudo bash deploy/setup.sh` (keeps every answer; ASK_AGAIN to change one).
 >
