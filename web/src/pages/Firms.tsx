@@ -3,7 +3,7 @@ import { qs, useApi } from '../api/client';
 import type { FirmList, Freshness } from '../api/types';
 import { firmPath, longDate, moneyC, num } from '../lib/format';
 import { ScopeBar } from '../scope/ScopeBar';
-import { useScope } from '../scope/scope';
+import { useCarry, useScope } from '../scope/scope';
 import { Card, ErrorBox, Loading } from '../ui/bits';
 import { DataTable } from '../ui/DataTable';
 import { PAGE_TITLES, usePageTitle } from '../lib/title';
@@ -14,6 +14,7 @@ import { KnownSwitch, knownNote, useKnown } from '../ui/Known';
 export default function Firms() {
   usePageTitle(PAGE_TITLES.firms);
   const [scope] = useScope();
+  const carry = useCarry();
   const fresh = useApi<Freshness>('/api/freshness');
   const cat = useCategoryFilter();
   const known = useKnown(scope.asof);
@@ -56,9 +57,7 @@ export default function Firms() {
                 id: 'name',
                 header: 'Firm',
                 value: f => f.name,
-                render: f => (
-                  <a href={firmPath(f.id) + qs({ asof: scope.asof, show: cat.all ? 'all' : undefined })}>{f.name}</a>
-                ),
+                render: f => <a href={carry(firmPath(f.id) + qs({ show: cat.all ? 'all' : undefined }))}>{f.name}</a>,
                 exportAs: [{ header: 'Firm id', value: f => f.id }],
               },
               { id: 'holding', header: 'Funds holding private companies', value: f => f.fundsHolding, num: true },

@@ -6,7 +6,8 @@ import { readTheme, type ChartTheme } from './theme';
 // A chart. ECharts loads on first use (a lazy chunk), reads its colors from
 // the CSS tokens, resizes with its box, and redraws when the theme changes.
 // Every chart on a page has a table twin (the page's DataTable), so nothing
-// is shown only as a picture.
+// is shown only as a picture. No chart uses ECharts' 'inside' zoom: it takes the
+// mouse wheel, so scrolling past a chart changed its dates (UI review 2026-12-28).
 
 type Handler = (params: unknown, chart: ECharts) => void;
 

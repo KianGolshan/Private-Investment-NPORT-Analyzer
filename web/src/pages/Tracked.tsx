@@ -18,7 +18,7 @@ import {
 } from '../lib/format';
 import { followRedirects, importV1, removeWatch, v1Entries, watchlist } from '../lib/watchlist';
 import { ScopeBar } from '../scope/ScopeBar';
-import { useParam, useScope } from '../scope/scope';
+import { useCarry, useParam, useScope } from '../scope/scope';
 import { Badge, Card, Empty, ErrorBox, Kpi, Loading, TabPanel, Tabs } from '../ui/bits';
 import { DataTable, type Column } from '../ui/DataTable';
 import { PAGE_TITLES, usePageTitle } from '../lib/title';
@@ -132,6 +132,7 @@ const STATUS_NOTE: Record<WRow['status']['state'], string> = {
 
 function Watchlist() {
   const [scope] = useScope();
+  const carry = useCarry();
   const items = watchlist.value;
   const keys = (k: WatchKind) =>
     items
@@ -165,10 +166,10 @@ function Watchlist() {
       value: r => label(r),
       render: r =>
         r.status.state === 'live' ? (
-          <a href={hrefOf(r.kind, r.key, label(r))}>{label(r)}</a>
+          <a href={carry(hrefOf(r.kind, r.key, label(r)))}>{label(r)}</a>
         ) : (
           <span>
-            {r.status.state === 'listed' ? <a href={hrefOf(r.kind, r.key, label(r))}>{label(r)}</a> : label(r)}{' '}
+            {r.status.state === 'listed' ? <a href={carry(hrefOf(r.kind, r.key, label(r)))}>{label(r)}</a> : label(r)}{' '}
             <span class="muted small">· {STATUS_NOTE[r.status.state]}</span>
           </span>
         ),
@@ -296,6 +297,7 @@ type TRow = TrackedDashboard['companies'][number];
 
 function TrackedCompanies() {
   const [scope] = useScope();
+  const carry = useCarry();
   const t = useApi<TrackedDashboard>(`/api/market/tracked${qs({ date: scope.asof })}`);
   const d = t.data;
   const columns: Column<TRow>[] = [
@@ -303,7 +305,7 @@ function TrackedCompanies() {
       id: 'name',
       header: 'Company',
       value: r => r.name,
-      render: r => <a href={companyPath(r.companyId, r.name)}>{r.name}</a>,
+      render: r => <a href={carry(companyPath(r.companyId, r.name))}>{r.name}</a>,
       exportAs: [{ header: 'Company id', value: r => r.companyId }],
     },
     { id: 'value', header: 'Value', value: r => r.value, num: true, render: r => moneyC(r.value) },

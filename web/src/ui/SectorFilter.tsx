@@ -64,8 +64,8 @@ export function SectorFilter() {
   );
 }
 
-/** An "Industry" table column (value, cell link and export). */
-export function industryColumn<T extends RowLabels>() {
+/** An "Industry" table column (value, cell link and export); `carry` keeps the page's date on the link. */
+export function industryColumn<T extends RowLabels>(carry: (href: string) => string) {
   return {
     id: 'industry',
     header: 'Industry',
@@ -73,7 +73,7 @@ export function industryColumn<T extends RowLabels>() {
     value: (r: T) => r.industryLabel ?? null,
     render: (r: T) =>
       r.industry ? (
-        <a href={sectorPath('industry', r.industry)} class="small">
+        <a href={carry(sectorPath('industry', r.industry))} class="small">
           {r.industryLabel}
         </a>
       ) : (

@@ -418,6 +418,7 @@ Built in P6b W0 (2026-10-01), the analyst workspace (`web/`, Vite + Preact + Typ
 web/src/app.tsx                    shell: sidebar, top bar (⌘K, freshness, theme, density), mobile nav, routes (preact-iso)
 web/src/api/{client,types}.ts      one fetch path: cache per refresh id, abort on change (useApi); response types
 web/src/scope/{scope.ts,ScopeBar}  the URL-only scope (asof | from..to, firm, fund, class, kind); Back/Forward work
+                                      links go through carry(): they keep the date, and company pages the firm and fund
 web/src/ui/DataTable.tsx           sort, filter, group, totals, row virtualization (TanStack virtual-core), CSV/XLSX
                                    from the same column definitions
 web/src/ui/Chart.tsx, echarts.ts   ECharts (modular, lazy chunk), colors from the CSS tokens (theme.ts), redraws on theme
@@ -538,12 +539,13 @@ curation and code revisions) and `job` (the last job's state). A retired firm id
 /api/companies/:id/leadership[?instrument=]      per class: who first filed each new per-share level, lags
   every company view takes ?firm=&fund=&class=&kind= (lists: repeated or comma-separated) and echoes `scope`
 /api/entities/:issuerKey[/…same views]           unreviewed names; a resolved key answers 301
-/api/market/top?date=&tracked=1                  private companies as of D
+/api/market/top?date=&tracked=1&limit=           private companies as of D (default 100, at most 5,000)
 /api/market/countries?date=   /api/market/tracked?date=   /api/feed?since=&until=&all=1
 /api/firms?date=&q=   /api/firms/:id?date=   /api/firms/:id/marks/:companyId
   /api/firms also answers uniqueValue, uniqueFunds: each fund once (a co-advised fund counts for each firm)
 /api/firms/:id/changes?since=&until=&types=&company=&limit=&offset=   paged (default 500, at most 2,000)
 /api/funds?q=   /api/funds/:key[/xray|/compare|/returns|/changes]
+  /api/funds/:key answers fund.firms, the fund's advisers (marks.firmsOfFund)
 /api/analysis/bridge?from=&to=[&company=|&entity=][&firm=&fund=&class=&kind=]   (class, kind need a subject)
 /api/analysis/pivot?rows=firm|fund|company|class&period=month|quarter|year&from=&to=&limit=[&company=…&firm=…]
 /api/analysis/timeline?firm=|fund=               per company: spans held, value now, events by mark date

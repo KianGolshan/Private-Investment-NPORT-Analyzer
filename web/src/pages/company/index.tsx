@@ -12,7 +12,7 @@ import type {
   TrendPoint,
 } from '../../api/types';
 import { longDate, money, moneyC, num, share } from '../../lib/format';
-import { useParam } from '../../scope/scope';
+import { hasFilters, useParam, useScope } from '../../scope/scope';
 import { Badge, Empty, ErrorBox, isNotFound, Kpi, Loading, TabPanel, Tabs, WatchButton } from '../../ui/bits';
 import NotFound from '../NotFound';
 import { CATEGORY_LABEL } from '../../ui/Category';
@@ -93,6 +93,7 @@ export default function Company() {
   const id = isEntity ? null : Number.parseInt(String(params.slug), 10);
   const key = params.key ?? '';
   const base = isEntity ? `/api/entities/${encodeURIComponent(key)}` : `/api/companies/${id}`;
+  const [scope] = useScope();
   const [tab, setTab] = useParam('tab');
   const [stored, setStored] = useParam('stored');
   const [pos, setPos] = useParam('pos');
@@ -210,6 +211,14 @@ export default function Company() {
               {moneyC(rights.value)}) is rights to later payments, not shares: funds title these lines CVR, milestone or
               escrow. They are listed as the class “{RIGHTS}”.
             </div>
+          )}
+          {h.stats && (scope.asof || hasFilters(scope)) && (
+            <p class="muted small" style={{ margin: 0 }}>
+              These tiles show the latest filings of all funds. Your {scope.asof ? 'date' : ''}
+              {scope.asof && hasFilters(scope) ? ' and ' : ''}
+              {hasFilters(scope) ? 'filters' : ''} {scope.asof && !hasFilters(scope) ? 'applies' : 'apply'} to the view
+              below.
+            </p>
           )}
           {h.stats && (
             <div class="kpis strip-sm">

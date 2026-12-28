@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'preact/hooks';
 import type { FirmBook } from '../../api/types';
 import { count, escapeHtml, companyPath, fundPath, money, moneyC, num, pctOfNav, price, share } from '../../lib/format';
 import { ScopeBar } from '../../scope/ScopeBar';
-import { useParam } from '../../scope/scope';
+import { useCarry, useParam } from '../../scope/scope';
 import { Badge, Card, Empty, FilingRef, Segmented } from '../../ui/bits';
 import { Chart } from '../../ui/Chart';
 import { DataTable } from '../../ui/DataTable';
@@ -23,6 +23,7 @@ const MATRIX_ROWS = 30;
 const MATRIX_COLS = 25;
 
 export function Book({ id, book: b, newest }: { id: number; book: FirmBook; newest: string | null }) {
+  const carry = useCarry();
   const [viewParam, setView] = useParam('view');
   const view: View = viewParam === 'fund' || viewParam === 'matrix' ? viewParam : 'company';
   const positions = useMemo(
@@ -127,7 +128,7 @@ export function Book({ id, book: b, newest }: { id: number; book: FirmBook; newe
                 id: 'fund',
                 header: 'Fund',
                 value: p => p.fund,
-                render: p => <a href={fundPath(p.fundKey)}>{p.fund}</a>,
+                render: p => <a href={carry(fundPath(p.fundKey))}>{p.fund}</a>,
                 exportAs: [
                   { header: 'Company', value: p => p.company },
                   { header: 'Fund key', value: p => p.fundKey },
@@ -173,7 +174,7 @@ export function Book({ id, book: b, newest }: { id: number; book: FirmBook; newe
                 const c = companyTotals.get(k)!;
                 return (
                   <div class="row">
-                    <a href={companyPath(c.companyId, c.name) + `?firm=${id}`}>{c.name}</a>
+                    <a href={carry(companyPath(c.companyId, c.name) + `?firm=${id}`)}>{c.name}</a>
                     {c.tracked && <Badge tone="accent">Tracked</Badge>}
                     <span class="spacer" />
                     <span class="muted small">{count(c.funds, 'fund')}</span>
@@ -208,7 +209,7 @@ export function Book({ id, book: b, newest }: { id: number; book: FirmBook; newe
                 id: 'fund',
                 header: 'Fund',
                 value: f => f.label,
-                render: f => <a href={fundPath(f.fundKey)}>{f.label}</a>,
+                render: f => <a href={carry(fundPath(f.fundKey))}>{f.label}</a>,
                 exportAs: [{ header: 'Fund key', value: f => f.fundKey }],
                 wrap: true,
               },

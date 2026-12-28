@@ -4,7 +4,7 @@ import { qs, useApi } from '../../api/client';
 import type { MarksVsOthers as MarksT } from '../../api/types';
 import { companyPath, longDate, money, moneyC, num, pct } from '../../lib/format';
 import { ScopeBar } from '../../scope/ScopeBar';
-import { useParam, useScope } from '../../scope/scope';
+import { useCarry, useParam, useScope } from '../../scope/scope';
 import { Badge, Card, ErrorBox, Kpi, Loading, Segmented } from '../../ui/bits';
 import { DataTable } from '../../ui/DataTable';
 import type { Who } from './BookOverview';
@@ -26,6 +26,7 @@ const TONE = {
 
 export function MarksVsOthers({ who, name, newest }: { who: Who; name: string; newest: string | null }) {
   const [scope] = useScope();
+  const carry = useCarry();
   const [show, setShow] = useParam('show');
   const all = show === 'all';
   const m = useApi<MarksT>(`/api/analysis/marks${qs({ ...who, date: scope.asof })}`);
@@ -83,7 +84,7 @@ export function MarksVsOthers({ who, name, newest }: { who: Who; name: string; n
                   id: 'company',
                   header: 'Company',
                   value: (r: Row) => r.company,
-                  render: r => <a href={companyPath(r.companyId, r.company) + q}>{r.company}</a>,
+                  render: r => <a href={carry(companyPath(r.companyId, r.company) + q)}>{r.company}</a>,
                   wrap: true,
                 },
                 { id: 'class', header: 'Class', value: r => r.classLabel },

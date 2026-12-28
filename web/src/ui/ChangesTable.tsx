@@ -1,3 +1,4 @@
+import { useCarry } from '../scope/scope';
 import type { ChangeEvent, Envelope, Leg } from '../api/types';
 import { companyPath, fundPath, moneyC, moneyDelta, num, pct, price, splitText, tone } from '../lib/format';
 import { Badge, FilingRef } from './bits';
@@ -74,6 +75,7 @@ export function ChangesTable({
   maxHeight = 640,
   onFund,
   source,
+  total,
 }: {
   events: ChangeEvent[];
   withCompany?: boolean;
@@ -84,7 +86,10 @@ export function ChangesTable({
   onFund?: (fundKey: string) => void;
   /** The answer the events came from (its generation labels the export). */
   source?: Pick<Envelope, 'refreshId' | 'basis'> | null;
+  /** Every match, when `events` is one page of them. */
+  total?: number;
 }) {
+  const carry = useCarry();
   const columns: Column<ChangeEvent>[] = [
     {
       id: 'markDate',
@@ -110,7 +115,7 @@ export function ChangesTable({
             header: 'Company',
             value: (e: ChangeEvent) => e.company,
             render: (e: ChangeEvent) =>
-              e.companyId ? <a href={companyPath(e.companyId, e.company || '')}>{e.company}</a> : e.company,
+              e.companyId ? <a href={carry(companyPath(e.companyId, e.company || ''))}>{e.company}</a> : e.company,
           } as Column<ChangeEvent>,
         ]
       : []),
@@ -122,7 +127,7 @@ export function ChangesTable({
             value: (e: ChangeEvent) => e.fundLabel || e.seriesName || e.registrant,
             render: (e: ChangeEvent) => (
               <div>
-                <a href={fundPath(e.fundKey)}>{e.fundLabel || e.seriesName || e.registrant}</a>
+                <a href={carry(fundPath(e.fundKey))}>{e.fundLabel || e.seriesName || e.registrant}</a>
                 {e.registrant !== (e.fundLabel || e.seriesName) && <div class="muted small">{e.registrant}</div>}
               </div>
             ),
@@ -222,6 +227,7 @@ export function ChangesTable({
       source={source}
       columns={columns}
       rows={events}
+      total={total}
       rowKey={(e, i) => `${e.fundKey}:${e.accession}:${e.companyId ?? ''}:${i}`}
       sort={{ id: 'markDate', desc: true }}
       exportName={exportName}

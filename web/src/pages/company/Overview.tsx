@@ -3,7 +3,7 @@ import { qs, useApi } from '../../api/client';
 import type { Pivot } from '../../api/types';
 import { firmPath, fundPath, moneyC, moneyDelta, num, tone } from '../../lib/format';
 import { FIRST_DATE, ScopeBar } from '../../scope/ScopeBar';
-import { isRange, scopeParams, useParam, useScope } from '../../scope/scope';
+import { isRange, lastEndOn, periodSpan, scopeParams, useCarry, useParam, useScope } from '../../scope/scope';
 import { Card, Empty, ErrorBox, Loading, Segmented } from '../../ui/bits';
 import { Chart } from '../../ui/Chart';
 import { DataTable, type Column } from '../../ui/DataTable';
@@ -20,6 +20,7 @@ const TOP = 7;
 
 export default function Overview({ base, sq, subject, name, newest }: ViewProps) {
   const [scope, setScope] = useScope();
+  const carry = useCarry();
   const [byParam, setBy] = useParam('by');
   const [perParam, setPer] = useParam('per');
   const by: By = byParam === 'fund' || byParam === 'class' ? byParam : 'firm';
@@ -40,13 +41,11 @@ export default function Overview({ base, sq, subject, name, newest }: ViewProps)
       // no range picked: open at the period before the first reported holding,
       // not at 2019Q4 with years of $0 in front (review F-19)
       const first = p?.total.value.findIndex(v => v > 0) ?? -1;
-      return [Math.max(0, first - 1), ends.length - 1];
+      const last = scope.asof ? lastEndOn(ends, scope.asof) : ends.length - 1;
+      return [Math.min(last, Math.max(0, first - 1)), last];
     }
-    const a = ends.findIndex(d => d > scope.from);
-    let b = ends.findIndex(d => d > scope.to) - 1;
-    if (b < 0) b = ends.length - 1;
-    return [Math.max(0, a), b];
-  }, [ends, range, scope.from, scope.to, p]);
+    return periodSpan(ends, scope.from, scope.to);
+  }, [ends, range, scope.from, scope.to, scope.asof, p]);
 
   const onZoom = useCallback(
     (_p: unknown, chart: { getOption: () => unknown }) => {
@@ -80,10 +79,7 @@ export default function Overview({ base, sq, subject, name, newest }: ViewProps)
           { type: 'value', ...b.yAxisDefaults, axisLabel: { ...b.yAxisDefaults.axisLabel, formatter: moneyC } },
           { type: 'value', ...b.yAxisDefaults, splitLine: { show: false }, minInterval: 1 },
         ],
-        dataZoom: [
-          { type: 'slider', startValue: i0, endValue: i1, height: 22, bottom: 6 },
-          { type: 'inside', startValue: i0, endValue: i1 },
-        ],
+        dataZoom: [{ type: 'slider', startValue: i0, endValue: i1, height: 22, bottom: 6 }],
         series: [
           ...stacked.map((s, i) => ({
             name: s.name,
@@ -115,9 +111,9 @@ export default function Overview({ base, sq, subject, name, newest }: ViewProps)
   const startOf = (r: { startValue: number; value: number[] }) => (i0 > 0 ? (r.value[i0 - 1] ?? 0) : r.startValue);
   const rowLink = (r: Row) =>
     by === 'firm' && r.key !== 0 ? (
-      <a href={firmPath(Number(r.key))}>{r.label}</a>
+      <a href={carry(firmPath(Number(r.key)))}>{r.label}</a>
     ) : by === 'fund' ? (
-      <a href={fundPath(String(r.key))}>{r.label}</a>
+      <a href={carry(fundPath(String(r.key)))}>{r.label}</a>
     ) : (
       r.label
     );

@@ -4,7 +4,7 @@ import { qs, useApi } from '../../api/client';
 import type { Freshness, Mover, Movers as MoversAnswer } from '../../api/types';
 import { companyPath, longDate, moneyC, moneyDelta, num, tone } from '../../lib/format';
 import { ScopeBar } from '../../scope/ScopeBar';
-import { useParam, useScope, windowOf } from '../../scope/scope';
+import { useCarry, useParam, useScope, windowOf } from '../../scope/scope';
 import { Card, Empty, ErrorBox, Kpi, Loading } from '../../ui/bits';
 import { CategoryBadge, CategorySwitch, useCategoryFilter } from '../../ui/Category';
 import { industryColumn, SectorFilter, useSectorFilter } from '../../ui/SectorFilter';
@@ -20,6 +20,7 @@ import { baseOption, type ChartTheme } from '../../ui/theme';
 
 export default function Movers() {
   const [scope] = useScope();
+  const carry = useCarry();
   const [tracked, setTracked] = useParam('tracked');
   const cat = useCategoryFilter();
   const group = useSectorFilter();
@@ -49,7 +50,7 @@ export default function Movers() {
         { header: 'Category', value: r => r.category },
       ],
     },
-    industryColumn<Mover>(),
+    industryColumn<Mover>(carry),
     {
       id: main,
       header: main === 'markEffect' ? 'From marks' : 'From positions (net)',

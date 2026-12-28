@@ -3,7 +3,7 @@ import { qs, useApi } from '../../api/client';
 import type { FirmChanges as FirmChangesT } from '../../api/types';
 import { moneyDelta, num, tone } from '../../lib/format';
 import { ScopeBar } from '../../scope/ScopeBar';
-import { isRange, useParam, useScope } from '../../scope/scope';
+import { isRange, windowOf, useParam, useScope } from '../../scope/scope';
 import { Card, ErrorBox, Kpi, Loading } from '../../ui/bits';
 import { ChangesTable } from '../../ui/ChangesTable';
 
@@ -48,10 +48,12 @@ export function FirmChanges({
   const [pageParam, setPage] = useParam('page');
   const page = Math.max(0, Number(pageParam) || 0);
   const range = isRange(scope);
+  // a date picked on an as-of view ends the window (scope.windowOf)
+  const w = range || scope.asof ? windowOf(scope, newest, 1) : { from: '', to: '' };
   const ch = useApi<FirmChangesT>(
     `/api/firms/${id}/changes${qs({
-      since: range ? scope.from : '',
-      until: range ? scope.to : '',
+      since: w.from,
+      until: w.to,
       types: type,
       limit: PAGE,
       offset: page * PAGE,
@@ -135,6 +137,7 @@ export function FirmChanges({
           >
             <ChangesTable
               events={d.events}
+              total={d.count}
               source={d}
               withCompany
               exportName={`${name}-changes-${d.since}-${d.until}-p${page + 1}`}

@@ -146,6 +146,7 @@ export default function Activity() {
           <Card flush>
             <ChangesTable
               events={d.events}
+              total={d.total}
               source={d}
               withCompany
               exportName={`feed-${d.since}-${d.until}${d.truncated ? `-rows-${first}-${last}-of-${d.total}` : ''}`}

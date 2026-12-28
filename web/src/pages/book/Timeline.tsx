@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'preact/hooks';
 import { qs, useApi } from '../../api/client';
 import type { Timeline as TimelineT } from '../../api/types';
 import { count, escapeHtml, companyPath, longDate, moneyC, moneyDelta, num, tone } from '../../lib/format';
-import { useParam } from '../../scope/scope';
+import { useCarry, useParam } from '../../scope/scope';
 import { Card, Empty, ErrorBox, Kpi, Loading, Segmented } from '../../ui/bits';
 import { Chart } from '../../ui/Chart';
 import { DataTable } from '../../ui/DataTable';
@@ -31,6 +31,7 @@ const MARK: Record<string, { symbol: string; color: (t: ChartTheme) => string; l
 };
 
 export function Timeline({ who, name }: { who: Who; name: string }) {
+  const carry = useCarry();
   const [sortParam, setSort] = useParam('sort');
   const sort = sortParam === 'value' ? 'value' : 'entry';
   const tl = useApi<TimelineT>(`/api/analysis/timeline${qs(who)}`);
@@ -183,10 +184,10 @@ export function Timeline({ who, name }: { who: Who; name: string }) {
                   value: (c: Company) => c.name,
                   render: c => (
                     <a
-                      href={
+                      href={carry(
                         companyPath(c.companyId, c.name) +
-                        ('firm' in who ? `?firm=${who.firm}` : `?fund=${encodeURIComponent(who.fund)}`)
-                      }
+                          ('firm' in who ? `?firm=${who.firm}` : `?fund=${encodeURIComponent(who.fund)}`)
+                      )}
                     >
                       {c.name}
                     </a>

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { getJSON, qs } from '../api/client';
+import { useCarry } from '../scope/scope';
 import { useDialog } from './useDialog';
 import type { Envelope, SearchHit, UnifiedHit } from '../api/types';
 import { companyPath, entityPath, firmPath, fundPath, moneyC, sectorPath } from '../lib/format';
@@ -132,6 +133,7 @@ export const byKind = (items: PaletteItem[]) =>
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { route } = useLocation();
+  const carry = useCarry();
   const [q, setQ] = useState('');
   const [items, setItems] = useState<PaletteItem[]>([]);
   const [busy, setBusy] = useState(false);
@@ -206,7 +208,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     if (!it) return;
     remember(it);
     onClose();
-    route(it.href);
+    // the date being read stays; recents keep the plain address
+    route(carry(it.href, { filters: false }));
   };
 
   const grouped = useMemo(() => byKind(items), [items]);

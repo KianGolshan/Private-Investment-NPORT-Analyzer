@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'preact/hooks';
 import { qs, useApi } from '../../api/client';
 import type { FactLeg, PositionHistory } from '../../api/types';
 import { fundPath, money, moneyC, moneyDelta, num, price, splitText, tone } from '../../lib/format';
-import { scopeParams, useScope } from '../../scope/scope';
+import { useCarry, scopeParams, useScope } from '../../scope/scope';
 import { Card, Empty, ErrorBox, FilingRef, Kpi, Loading } from '../../ui/bits';
 import { Chart } from '../../ui/Chart';
 import { DataTable, type Column } from '../../ui/DataTable';
@@ -26,6 +26,7 @@ export function PositionDrawer({
   onClose,
 }: Pick<ViewProps, 'base' | 'sq' | 'name'> & { fundKey: string; onClose: () => void }) {
   const [scope] = useScope();
+  const carry = useCarry();
   const hist = useApi<PositionHistory>(
     `${base}/positions/${encodeURIComponent(fundKey)}${qs({ ...sq, ...scopeParams(scope, ['class', 'kind']) })}`
   );
@@ -193,7 +194,7 @@ export function PositionDrawer({
         <div class="drawer-head">
           <div style={{ minWidth: 0 }}>
             <div class="eyebrow">Position history · {name}</div>
-            <strong>{f ? <a href={fundPath(f.fundKey)}>{f.label}</a> : fundKey}</strong>
+            <strong>{f ? <a href={carry(fundPath(f.fundKey))}>{f.label}</a> : fundKey}</strong>
           </div>
           <span class="spacer" />
           <button ref={close} class="btn sm" type="button" onClick={onClose} aria-label="Close position history">

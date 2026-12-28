@@ -4,7 +4,7 @@ import type { Freshness, MarkIndex, Pivot, SectorLevel, SectorTotals } from '../
 import { companyPath, longDate, moneyC, moneyDelta, num, sectorPath, share } from '../lib/format';
 import { PAGE_TITLES, usePageTitle } from '../lib/title';
 import { ScopeBar } from '../scope/ScopeBar';
-import { isRange, useParam, useScope, useSetParams, windowOf } from '../scope/scope';
+import { isRange, useCarry, useParam, useScope, useSetParams, windowOf } from '../scope/scope';
 import { BASIS, BasisNote } from '../ui/Basis';
 import { Card, ErrorBox, Loading, Segmented, TabPanel, Tabs } from '../ui/bits';
 import { Chart } from '../ui/Chart';
@@ -160,6 +160,7 @@ function Holdings({
   known: boolean;
   asof: string;
 }) {
+  const carry = useCarry();
   const t = totals.data;
   const groups = useMemo(() => t?.groups ?? [], [t]);
   const build = useCallback(
@@ -208,7 +209,7 @@ function Holdings({
                 id: 'label',
                 header: LEVEL_LABEL[level],
                 value: g => g.label,
-                render: g => <a href={sectorPath(level, g.key) + qs({ asof: asof || undefined })}>{g.label}</a>,
+                render: g => <a href={carry(sectorPath(level, g.key))}>{g.label}</a>,
                 exportAs: [{ header: 'Code', value: g => g.key }],
                 wrap: true,
               },
@@ -234,7 +235,7 @@ function Holdings({
                     {g.top.map((c, i) => (
                       <span key={c.companyId}>
                         {i > 0 && ', '}
-                        <a href={companyPath(c.companyId, c.name)}>{c.name}</a>
+                        <a href={carry(companyPath(c.companyId, c.name))}>{c.name}</a>
                       </span>
                     ))}
                   </span>
@@ -269,6 +270,7 @@ function Trends({
   pivot: { data: Pivot | null; error: Error | null; loading: boolean };
   level: SectorLevel;
 }) {
+  const carry = useCarry();
   const p = pivot.data;
   const rows = useMemo(() => p?.results ?? [], [p]);
   const build = useCallback(
@@ -330,7 +332,7 @@ function Trends({
                   id: 'label',
                   header: LEVEL_LABEL[level],
                   value: r => r.label,
-                  render: r => <a href={sectorPath(level, String(r.key))}>{r.label}</a>,
+                  render: r => <a href={carry(sectorPath(level, String(r.key)))}>{r.label}</a>,
                   exportAs: [{ header: 'Code', value: r => r.key }],
                   wrap: true,
                 },

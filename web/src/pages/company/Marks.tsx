@@ -3,7 +3,7 @@ import { qs, useApi } from '../../api/client';
 import type { ClassesAsOf, Envelope, FirmRef, Leadership, MarkSeries } from '../../api/types';
 import { firmPath, fundPath, longDate, money, num, pct } from '../../lib/format';
 import { ScopeBar } from '../../scope/ScopeBar';
-import { scopeParams, useParam, useScope } from '../../scope/scope';
+import { useCarry, scopeParams, useParam, useScope } from '../../scope/scope';
 import { Card, Empty, ErrorBox, FilingRef, Loading } from '../../ui/bits';
 import { Chart } from '../../ui/Chart';
 import { DataTable } from '../../ui/DataTable';
@@ -38,6 +38,7 @@ type GapRow = ClassesAsOf['withinFiling'][number];
 
 export default function Marks({ base, sq, name, newest }: ViewProps) {
   const [scope] = useScope();
+  const carry = useCarry();
   const [cls, setCls] = useParam('cls');
   const opts = useFilterOptions(base, sq);
   const filters = scopeParams(scope, ['firm', 'fund', 'kind']);
@@ -139,7 +140,7 @@ export default function Marks({ base, sq, name, newest }: ViewProps) {
           ...b.yAxisDefaults,
           axisLabel: { ...b.yAxisDefaults.axisLabel, formatter: (v: number) => `$${v}` },
         },
-        dataZoom: [{ type: 'slider', height: 22, bottom: 6 }, { type: 'inside' }],
+        dataZoom: [{ type: 'slider', height: 22, bottom: 6 }],
         series,
       };
     },
@@ -159,7 +160,7 @@ export default function Marks({ base, sq, name, newest }: ViewProps) {
       {firms.map((f, i) => (
         <span key={f.id}>
           {i > 0 && ', '}
-          <a href={firmPath(f.id)}>{f.name}</a>
+          <a href={carry(firmPath(f.id))}>{f.name}</a>
         </span>
       ))}
     </span>
@@ -243,7 +244,7 @@ export default function Marks({ base, sq, name, newest }: ViewProps) {
                         .map((a, i) => (
                           <span key={a.firmId}>
                             {i > 0 && ', '}
-                            <a href={firmPath(a.firmId)}>{a.firm}</a>{' '}
+                            <a href={carry(firmPath(a.firmId))}>{a.firm}</a>{' '}
                             <span class="muted">
                               from {money(a.prevMark)} ({pct(a.movePct)})
                             </span>
@@ -268,7 +269,7 @@ export default function Marks({ base, sq, name, newest }: ViewProps) {
                         .map((a, i) => (
                           <span key={a.firmId} title={`previous mark ${money(a.prevMark)} on ${a.prevMarkDate}`}>
                             {i > 0 && '; '}
-                            <a href={firmPath(a.firmId)}>{a.firm}</a> {a.markDate} (+{a.lagDays}d; prior mark{' '}
+                            <a href={carry(firmPath(a.firmId))}>{a.firm}</a> {a.markDate} (+{a.lagDays}d; prior mark{' '}
                             {a.prevMarkDate})
                           </span>
                         ))}
@@ -300,7 +301,7 @@ export default function Marks({ base, sq, name, newest }: ViewProps) {
                     id: 'firm',
                     header: 'Firm',
                     value: (f: Leadership['firms'][number]) => f.firm,
-                    render: f => <a href={firmPath(f.firmId)}>{f.firm}</a>,
+                    render: f => <a href={carry(firmPath(f.firmId))}>{f.firm}</a>,
                   },
                   { id: 'levels', header: 'Levels', value: f => f.levels, num: true },
                   { id: 'first', header: 'Reported first', value: f => f.first, num: true },
@@ -389,7 +390,7 @@ export default function Marks({ base, sq, name, newest }: ViewProps) {
                 id: 'fund',
                 header: 'Fund',
                 value: (g: GapRow) => g.fund,
-                render: g => <a href={fundPath(g.fundKey)}>{g.fund}</a>,
+                render: g => <a href={carry(fundPath(g.fundKey))}>{g.fund}</a>,
                 wrap: true,
               },
               {
@@ -436,7 +437,7 @@ export default function Marks({ base, sq, name, newest }: ViewProps) {
                 id: 'fund',
                 header: 'Fund',
                 value: (s: Stale['stale'][number]) => s.fund,
-                render: s => <a href={fundPath(s.fundKey)}>{s.fund}</a>,
+                render: s => <a href={carry(fundPath(s.fundKey))}>{s.fund}</a>,
                 wrap: true,
               },
               { id: 'class', header: 'Class', value: s => s.instrument },

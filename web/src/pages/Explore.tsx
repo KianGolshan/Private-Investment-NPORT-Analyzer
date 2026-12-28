@@ -1,6 +1,6 @@
 import { BASIS, BasisNote } from '../ui/Basis';
 import { CategorySwitch, useCategoryFilter } from '../ui/Category';
-import { useCallback, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { qs, useApi } from '../api/client';
 import type { Drill, DrillEvent, Freshness, Pivot, PivotMetric } from '../api/types';
 import {
@@ -20,10 +20,11 @@ import {
 } from '../lib/format';
 import { FirmPicker } from '../scope/FirmPicker';
 import { ScopeBar } from '../scope/ScopeBar';
-import { scopeParams, useParam, useScope, useSetParams, windowOf } from '../scope/scope';
+import { scopeParams, useCarry, useParam, useScope, useSetParams, windowOf } from '../scope/scope';
 import { Badge, Card, Empty, ErrorBox, FilingRef, Kpi, Loading, Segmented } from '../ui/bits';
 import { Chart } from '../ui/Chart';
 import { DataTable, type Column } from '../ui/DataTable';
+import { useDialog } from '../ui/useDialog';
 import type { ChartTheme } from '../ui/theme';
 import { PAGE_TITLES, usePageTitle } from '../lib/title';
 import { Term } from '../ui/Term';
@@ -87,6 +88,7 @@ export default function Explore() {
   const [copied, setCopied] = useState<'' | 'ok' | 'failed'>('');
   usePageTitle(PAGE_TITLES.explore);
   const [scope] = useScope();
+  const carry = useCarry();
   const fresh = useApi<Freshness>('/api/freshness');
   const newest = fresh.data?.newestReportDate ?? null;
   const [rowsP] = useParam('rows');
@@ -242,7 +244,7 @@ export default function Explore() {
         value: r => r.label,
         render: r => {
           const href = rowHref(rows, r);
-          return href ? <a href={href}>{r.label}</a> : <span>{r.label}</span>;
+          return href ? <a href={carry(href)}>{r.label}</a> : <span>{r.label}</span>;
         },
         exportAs: [{ header: 'Key', value: r => String(r.key) }],
         wrap: true,
@@ -265,7 +267,7 @@ export default function Explore() {
         render: r => <strong class={isLevel(metric) ? '' : tone(summary(r))}>{fmt(summary(r))}</strong>,
       },
     ],
-    [p, metric, rows, dk, drillIdx]
+    [p, metric, rows, dk, drillIdx, carry]
   );
 
   const totals = () =>
@@ -447,6 +449,7 @@ export default function Explore() {
               source={p}
               columns={columns}
               rows={shown}
+              total={p.count}
               rowKey={r => String(r.key)}
               totals={totals}
               exportName={`explore-${rows}-${period}-${metric}-${p.from}-${p.to}`}
@@ -488,12 +491,20 @@ function DrillView({
 }) {
   const d = state.data;
   const level = d ? isLevel(d.metric) : false;
+  const carry = useCarry();
+  const box = useRef<HTMLElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  useDialog(box, onClose);
+  useEffect(() => close.current?.focus(), []);
+  const title = d
+    ? `${d.rowLabel} · ${METRIC_LABEL[d.metric]} · ${period.label}`
+    : 'Loading the filings behind the cell…';
   const columns: Column<DrillEvent>[] = [
     {
       id: 'fund',
       header: 'Fund',
       value: e => e.fundLabel ?? e.fundKey,
-      render: e => <a href={fundPath(e.fundKey)}>{e.fundLabel ?? e.fundKey}</a>,
+      render: e => <a href={carry(fundPath(e.fundKey))}>{e.fundLabel ?? e.fundKey}</a>,
       exportAs: [{ header: 'Fund key', value: e => e.fundKey }],
       wrap: true,
     },
@@ -501,7 +512,7 @@ function DrillView({
       id: 'company',
       header: 'Company',
       value: e => e.company,
-      render: e => <a href={companyPath(e.companyId, e.company ?? '')}>{e.company}</a>,
+      render: e => <a href={carry(companyPath(e.companyId, e.company ?? ''))}>{e.company}</a>,
       exportAs: [{ header: 'Company id', value: e => e.companyId }],
     },
     {
@@ -547,45 +558,55 @@ function DrillView({
       noSort: true,
     },
   ];
+  // A side panel over the page: under the heatmap it opened off the screen, so a
+  // click looked like nothing happened (UI review 2026-12-28).
   return (
-    <Card
-      title={
-        <h3>
-          {d ? `${d.rowLabel} · ${METRIC_LABEL[d.metric]} · ${period.label}` : 'Loading the filings behind the cell…'}
-        </h3>
-      }
-      actions={
-        <button class="btn sm" type="button" onClick={onClose}>
-          Close
-        </button>
-      }
-      flush
-    >
-      <ErrorBox error={state.error} />
-      {state.loading && !d && <Loading rows={4} />}
-      {d && (
-        <>
-          <div class="row wrap" style={{ padding: '8px 12px' }}>
-            <strong class={level ? '' : tone(d.total)}>
-              {d.metric === 'holders' ? count(d.total, 'fund') : level ? moneyC(d.total) : moneyDelta(d.total)}
-            </strong>
-            <span class="muted small">
-              {d.label}. {num(d.count)} filings, {num(d.legCount)} legs, {count(d.funds, 'fund')}
-              {d.count > d.events.length ? `; the ${d.events.length} largest shown` : ''}. The legs sum to the cell.
-            </span>
+    <div class="overlay" onClick={onClose}>
+      <aside
+        ref={box}
+        class="drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Filings behind the cell: ${title}`}
+        onClick={e => e.stopPropagation()}
+      >
+        <div class="drawer-head">
+          <div style={{ minWidth: 0 }}>
+            <div class="eyebrow">Filings behind the cell</div>
+            <strong>{title}</strong>
           </div>
-          <DataTable
-            basis={`${BASIS}. ${d.categories ? 'Operating companies only' : 'Every private holding'}`}
-            source={d}
-            columns={columns}
-            rows={d.events}
-            rowKey={(e, i) => `${e.fundKey}|${e.companyId}|${e.accession ?? e.markDate}|${i}`}
-            exportName={`drill-${d.rows}-${d.key ?? 'total'}-${d.metric}-${d.from}-${d.to}`}
-            maxHeight={480}
-            empty="No filings in this cell."
-          />
-        </>
-      )}
-    </Card>
+          <span class="spacer" />
+          <button ref={close} class="btn sm" type="button" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        <div class="drawer-body">
+          <ErrorBox error={state.error} />
+          {state.loading && !d && <Loading rows={4} />}
+          {d && (
+            <>
+              <div class="row wrap" style={{ padding: '8px 12px' }}>
+                <strong class={level ? '' : tone(d.total)}>
+                  {d.metric === 'holders' ? count(d.total, 'fund') : level ? moneyC(d.total) : moneyDelta(d.total)}
+                </strong>
+                <span class="muted small">
+                  {d.label}. {num(d.count)} filings, {num(d.legCount)} legs, {count(d.funds, 'fund')}
+                  {d.count > d.events.length ? `; the ${d.events.length} largest shown` : ''}. The legs sum to the cell.
+                </span>
+              </div>
+              <DataTable
+                basis={`${BASIS}. ${d.categories ? 'Operating companies only' : 'Every private holding'}`}
+                source={d}
+                columns={columns}
+                rows={d.events}
+                rowKey={(e, i) => `${e.fundKey}|${e.companyId}|${e.accession ?? e.markDate}|${i}`}
+                exportName={`drill-${d.rows}-${d.key ?? 'total'}-${d.metric}-${d.from}-${d.to}`}
+                empty="No filings in this cell."
+              />
+            </>
+          )}
+        </div>
+      </aside>
+    </div>
   );
 }

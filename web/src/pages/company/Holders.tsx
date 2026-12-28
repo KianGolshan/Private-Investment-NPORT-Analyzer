@@ -14,7 +14,7 @@ import {
   tone,
 } from '../../lib/format';
 import { ScopeBar } from '../../scope/ScopeBar';
-import { scopeParams, useParam, useScope } from '../../scope/scope';
+import { useCarry, scopeParams, useParam, useScope } from '../../scope/scope';
 import { Card, ErrorBox, FilingRef, Kpi, Loading, Segmented } from '../../ui/bits';
 import { DataTable, type Column, type Group } from '../../ui/DataTable';
 import { FilterPickers, KindBadge, firmNames, kindText, useFilterOptions, type ViewProps } from './shared';
@@ -35,6 +35,7 @@ type GroupBy = 'none' | 'firm' | 'fund';
 
 export default function Holders({ base, sq, name, newest, openPosition }: ViewProps) {
   const [scope] = useScope();
+  const carry = useCarry();
   const [groupParam, setGroup] = useParam('group');
   const groupBy: GroupBy = groupParam === 'firm' || groupParam === 'fund' ? groupParam : 'none';
   const opts = useFilterOptions(base, sq);
@@ -89,7 +90,7 @@ export default function Holders({ base, sq, name, newest, openPosition }: ViewPr
       value: r => r.h.fundLabel || r.h.seriesName || r.h.registrant,
       render: r => (
         <span>
-          <a href={fundPath(r.h.fundKey)}>{r.h.fundLabel || r.h.seriesName}</a>{' '}
+          <a href={carry(fundPath(r.h.fundKey))}>{r.h.fundLabel || r.h.seriesName}</a>{' '}
           <button
             class="btn sm ghost"
             type="button"
@@ -120,7 +121,7 @@ export default function Holders({ base, sq, name, newest, openPosition }: ViewPr
             {r.h.firms.map((f, i) => (
               <span key={f.id}>
                 {i > 0 && ' / '}
-                <a href={firmPath(f.id)}>{f.name}</a>
+                <a href={carry(firmPath(f.id))}>{f.name}</a>
               </span>
             ))}
           </span>
@@ -247,7 +248,7 @@ export default function Holders({ base, sq, name, newest, openPosition }: ViewPr
               id: 'fund',
               header: 'Fund',
               value: (h: Holding) => h.fundLabel || h.seriesName || h.registrant,
-              render: (h: Holding) => <a href={fundPath(h.fundKey)}>{h.fundLabel || h.seriesName}</a>,
+              render: (h: Holding) => <a href={carry(fundPath(h.fundKey))}>{h.fundLabel || h.seriesName}</a>,
               wrap: true,
             },
             { id: 'firm', header: 'Firm', value: (h: Holding) => firmNames(h.firms) },
@@ -337,7 +338,7 @@ export default function Holders({ base, sq, name, newest, openPosition }: ViewPr
               <ul>
                 {d.disclosedExposure.map(x => (
                   <li key={x.fundKey + x.markDate}>
-                    <a href={fundPath(x.fundKey)}>{x.seriesName || x.registrant || x.fundKey}</a>: “{x.basis}” (
+                    <a href={carry(fundPath(x.fundKey))}>{x.seriesName || x.registrant || x.fundKey}</a>: “{x.basis}” (
                     {x.markDate}, <span class="mono">{x.accession}</span>)
                   </li>
                 ))}

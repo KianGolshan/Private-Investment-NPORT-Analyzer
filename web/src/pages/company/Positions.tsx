@@ -3,7 +3,7 @@ import { qs, useApi } from '../../api/client';
 import type { CompanyHistory } from '../../api/types';
 import { escapeHtml, fundPath, money, moneyC, moneyDelta, num } from '../../lib/format';
 import { ScopeBar } from '../../scope/ScopeBar';
-import { isRange, scopeParams, useParam, useScope } from '../../scope/scope';
+import { useCarry, isRange, scopeParams, useParam, useScope } from '../../scope/scope';
 import { Card, Empty, ErrorBox, Loading, Segmented } from '../../ui/bits';
 import { Chart } from '../../ui/Chart';
 import { DataTable, type Column } from '../../ui/DataTable';
@@ -39,8 +39,28 @@ interface FundRow {
 
 const ROWS_SHOWN = 40;
 
+/** Days a fund's report counts as its latest (the as-of rule, lib/services). */
+const CURRENT_DAYS = 123;
+
+/**
+ * Funds still reporting the company by value, then those that stopped, newest
+ * first. Ordering by date alone hid the largest holder: a fund on an earlier
+ * fiscal calendar ranked below every small fund with a newer month (UI review
+ * 2026-12-28).
+ */
+export function largestFirst<T extends { last: string; latest: number }>(funds: T[]): T[] {
+  const newest = funds.reduce((m, f) => (f.last > m ? f.last : m), '');
+  const current = (f: T) => Date.parse(newest) - Date.parse(f.last) <= CURRENT_DAYS * 86400000;
+  return [...funds].sort(
+    (a, b) =>
+      Number(current(b)) - Number(current(a)) ||
+      (current(a) ? b.latest - a.latest : b.last.localeCompare(a.last) || b.latest - a.latest)
+  );
+}
+
 export default function Positions({ base, sq, name, newest, openPosition }: ViewProps) {
   const [scope] = useScope();
+  const carry = useCarry();
   const [metricParam, setMetric] = useParam('metric');
   const [allParam, setAll] = useParam('all');
   const metric: Metric = (['shares', 'price', 'delta'] as const).find(m => m === metricParam) ?? 'value';
@@ -88,7 +108,7 @@ export default function Positions({ base, sq, name, newest, openPosition }: View
           delta: prev == null ? null : c.value - prev,
         };
         prev = c.value;
-        if (!range || (d > scope.from && d <= scope.to)) cells.set(d.slice(0, 7), cell);
+        if ((!range || d > scope.from) && (!scope.asof || d <= scope.asof)) cells.set(d.slice(0, 7), cell);
       }
       if (!cells.size) continue;
       const shown = [...cells.values()];
@@ -103,8 +123,8 @@ export default function Positions({ base, sq, name, newest, openPosition }: View
         filings: shown.length,
       });
     }
-    return out.sort((a, b) => b.last.localeCompare(a.last) || b.latest - a.latest);
-  }, [hist.data, range, scope.from, scope.to]);
+    return largestFirst(out);
+  }, [hist.data, range, scope.from, scope.asof]);
 
   const shown = allParam ? funds : funds.slice(0, ROWS_SHOWN);
   const months = useMemo(() => {
@@ -228,7 +248,7 @@ export default function Positions({ base, sq, name, newest, openPosition }: View
       id: 'fund',
       header: 'Fund',
       value: f => f.label,
-      render: f => <a href={fundPath(f.fundKey)}>{f.label}</a>,
+      render: f => <a href={carry(fundPath(f.fundKey))}>{f.label}</a>,
       exportAs: [{ header: 'Fund key', value: f => f.fundKey }],
       wrap: true,
     },
@@ -265,11 +285,11 @@ export default function Positions({ base, sq, name, newest, openPosition }: View
       {hist.data && (
         <>
           <Card
-            title={`Positions by fund and mark month (${shown.length} of ${funds.length} funds)`}
+            title={`Positions by fund and mark month (${shown.length < funds.length ? `the ${shown.length} largest of ${funds.length}` : funds.length} funds)`}
             actions={
               funds.length > ROWS_SHOWN ? (
                 <button class="btn sm" type="button" onClick={() => setAll(allParam ? '' : '1', { replace: true })}>
-                  {allParam ? `Show the ${ROWS_SHOWN} most recent` : `Show all ${funds.length}`}
+                  {allParam ? `Show the ${ROWS_SHOWN} largest` : `Show all ${funds.length}`}
                 </button>
               ) : (
                 <span class="muted small">each cell is one filing; empty = no row that month</span>
@@ -293,7 +313,6 @@ export default function Positions({ base, sq, name, newest, openPosition }: View
               columns={columns}
               rows={funds}
               rowKey={f => f.fundKey}
-              sort={{ id: 'last', desc: true }}
               exportName={`${name}-positions`}
               maxHeight={420}
               onRowClick={f => openPosition(f.fundKey)}

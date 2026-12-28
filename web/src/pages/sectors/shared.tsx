@@ -1,3 +1,4 @@
+import { useCarry } from '../../scope/scope';
 import type { MarkIndex, SectorLevel } from '../../api/types';
 import { longDate, num, pct, sectorPath, share } from '../../lib/format';
 import { Chart } from '../../ui/Chart';
@@ -68,6 +69,7 @@ export function IndexChart({
 
 /** The index's numbers, one row per group and date (the chart's table twin). */
 export function IndexTable({ idx, level, exportName }: { idx: MarkIndex; level: SectorLevel; exportName: string }) {
+  const carry = useCarry();
   type Row = { groupKey: string; groupLabel: string; cohort: number } & MarkIndex['groups'][number]['points'][number];
   const rows: Row[] = idx.groups.flatMap(g =>
     g.points.slice(1).map(p => ({ ...p, groupKey: g.key, groupLabel: g.label, cohort: g.cohort }))
@@ -81,7 +83,7 @@ export function IndexTable({ idx, level, exportName }: { idx: MarkIndex; level: 
           id: 'label',
           header: LEVEL_LABEL[level],
           value: r => r.groupLabel,
-          render: r => <a href={sectorPath(level, r.groupKey)}>{r.groupLabel}</a>,
+          render: r => <a href={carry(sectorPath(level, r.groupKey))}>{r.groupLabel}</a>,
           exportAs: [{ header: 'Code', value: r => r.groupKey }],
           wrap: true,
         },

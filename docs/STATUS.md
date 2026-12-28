@@ -4,7 +4,7 @@
 (sectors, v2.4.0) and P13. Vantage is live at **https://vantage-kian.duckdns.org** (Oracle Cloud Always Free VM on Pay
 As You Go, DuckDNS, HTTPS from Caddy, nightly SEC refresh, auto-deploy of every green commit on `main`;
 [DEPLOY.md](DEPLOY.md)). **`main` is protected:** changes go through a pull request with the CI checks green
-(`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). The [backlog review](reviews/2026-12-28-backlog.md) (49 new companies, 28 links, generation 120 locally) is on branch `review/backlog-2026-12-28`, not merged. Waiting on
+(`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). The [backlog review](reviews/2026-12-28-backlog.md) (49 new companies, 28 links, generation 120 locally) is merged (PR #71). The seven UI fixes are on branch `ui-fixes-2026-12-28`, not merged. Waiting on
 the user: the Oracle security-list rule for SSH (DEPLOY.md 1A.6). Not started or deferred by choice: P7 (MCP server),
 P8's 30-night checkpoint. Next: the user's instructions.
 
@@ -67,7 +67,27 @@ On the server: `sudo vantage-run npm run doctor`; timers `vantage-nightly` (06:1
 `vantage-autodeploy` (5 min), `vantage-duckdns`. Units come from `setup.sh`, not from deploys; the live server also
 has `/etc/systemd/system/vantage-{nightly,monthly}.service.d/memory.conf` (5 GB cap, 3 GB heap; 2026-10-14).
 
-## Where things stand (2026-12-28, backlog review: branch `review/backlog-2026-12-28`, PR open)
+## Where things stand (2026-12-28, seven UI fixes: branch `ui-fixes-2026-12-28`, PR open)
+
+- **Asked:** a full UI review, then "build the fixes". No number changed; no migration, no refresh needed.
+- **Done:**
+  - Charts: the mouse wheel scrolls the page; only the slider changes the dates.
+  - Market lists every company (1,317; it stopped at 300), so its filter and export cover all. `/api/market/top` takes up
+    to 5,000 rows. A table holding part of the rows says "N of M", and an empty filter says what it searched.
+  - Links keep the date or range; company links also keep the firm and fund filters (`carry`, scope.ts). A range gives
+    as-of views its end date. A fund's filing tabs open the latest filing on or before the date.
+  - An Explore cell opens in a side panel.
+  - Fund pages link their manager (`fund.firms` in `/api/funds/:key`).
+  - Over time ranks funds still reporting by value, then those that stopped.
+  - Company tiles say they show the latest filings of all funds when a date or filter is on.
+- **Tests:** 561 offline (557 pass, 4 skipped, 0 fail), web 85 of 85, lint, Prettier and build clean; all seven checked
+  in the app on generation 120. Two browser tests added and one changed, **not run locally** (Chromium is not installed;
+  CI runs them). Not run: LIVE.
+- **Open:** the review's larger proposals (search, filter bar, page layout, a disagreements page, watchlist feed, phone
+  navigation) wait for the user's choice.
+- **Next prompt:** "build the next UI proposal" (after the merge).
+
+## Where things stand (2026-12-28, backlog review: PR #71, merged)
 
 - **Asked:** screen the backlog of unreviewed private companies ([notes](reviews/2026-12-28-backlog.md)).
 - **Done:** all 358 names of $10M or more ($13.28B). 51 names became 49 new companies (ids 2033 to 2081), 28 were linked,
