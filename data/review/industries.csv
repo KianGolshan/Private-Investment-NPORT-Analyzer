@@ -60,7 +60,7 @@ company_id,company,industry,themes,confidence,source,note
 60,Discord,tech.consumer_internet,,high,p14-review,
 61,Moloco,tech.software,ai,high,p14-review,machine-learning ad platform
 62,Endeavor,comm.media,,high,p14-review,
-63,Illuminated,,,unclear,p14-review,ILLUMINATED HOLDINGS INC; web search found no match
+63,Illuminated,hc.tools,,medium,weekly-review,Illuminated Holdings: Janesville WI holding company of SHINE Technologies (fusion-based medical isotopes) and Phoenix imaging; 0000035402-26-006748; weekly review 2026-11-05
 64,PHI Group Inc/DE,ind.transport,,high,p14-review,helicopter services
 65,Davidson Homes,re.real_estate,,high,p14-review,
 66,Aimbridge Topco,cons.travel,,high,p14-review,hotel management
@@ -97,7 +97,7 @@ company_id,company,industry,themes,confidence,source,note
 97,National Resilience,hc.tools,,high,p14-review,biomanufacturing
 98,Cineworld,comm.media,,high,p14-review,
 99,YiChang HEC ChangJiang Pharmaceutical,hc.biotech,,high,p14-review,
-100,Mustang Express,,,unclear,p14-review,ARM MUSTANG EXPRESS HOLDCO LLC; web search found no operating business
+100,Mustang Express,enr.oil_gas,,medium,weekly-review,ARM Mustang Express Holdco: ARM Energy/PIMCO 236-mile Texas natural gas pipeline to Gulf Coast LNG (FID Oct 2025); 0001410368-26-090256; weekly review 2026-11-05
 101,Energy Technologies,,,unclear,p14-review,two raw names (INC. and LTD.); web search finds several unrelated companies
 102,Fabletics,cons.brands,,high,p14-review,
 103,Skyhawk Therapeutics,hc.biotech,,high,p14-review,
@@ -107,7 +107,7 @@ company_id,company,industry,themes,confidence,source,note
 107,Apartment List,re.proptech,,high,p14-review,
 108,Castle Creek Biosciences,hc.biotech,,high,p14-review,
 109,Impulse Dynamics Ireland,hc.devices,,high,p14-review,
-110,Ascent CNR,,,unclear,p14-review,no confirmed operating business
+110,Ascent CNR,enr.oil_gas,,medium,weekly-review,"Ascent CNR Corporation: continues Ascent Resources LLC Class A in the same funds (instrument ECA1316, 1,102,146 sh) from 2026-01; business taken from Ascent Resources, a gas E&P; 0001193125-26-130881; weekly review 2026-11-05"
 111,Socure,tech.security,fintech,high,p14-review,identity verification
 112,Jumpcloud,tech.security,,high,p14-review,
 113,Paragon Biosciences Emalex Capital,hc.biotech,,high,p14-review,
@@ -189,12 +189,11 @@ company_id,company,industry,themes,confidence,source,note
 786,PG Polaris TopCo S.a.r.l,,,unclear,p14-review,Partners Group holding company; operating business not named
 792,Sidewalk Infrastructure Partners,enr.power,climate,medium,p14-review,Alphabet spin-out building and investing in infrastructure; close to an investment vehicle
 795,Techem,ind.business_services,climate,high,p14-review,energy submetering
-798,Nexus Apex,,,unclear,p14-review,NEXUS APEX HOLDINGS LLC; no confirmed operating business
+798,Nexus Data Centers,tech.ai_infra,ai,high,weekly-review,"Nexus Data Centers: AI data-center campus in Hubbard, Texas (Eagle Point financing, 2026); Nexus Apex Holdings and Nexus Alpha I are its holding companies; 0001777677-26-000068; weekly review 2026-12-28"
 872,Insight M,ind.business_services,climate,medium,p14-review,aerial methane detection (formerly Kairos Aerospace)
 904,Real Alloy,mat.materials,,medium,p14-queue,aluminum recycling
 905,EdgeCore Digital Infrastructure,tech.ai_infra,,medium,p14-queue,EdgeCore Holdings LP (data centers); Partners Group
 906,Endeavor BioMedicines,hc.biotech,,high,p14-queue,
-907,ADARx Pharmaceuticals,hc.biotech,,high,p14-queue,
 908,Genesys,tech.software,ai,medium,p14-queue,contact-center software (AI-led platform is borderline under the AI rule)
 909,Evolve Vacation Rental,cons.travel,,high,p14-queue,
 910,Shield AI,ind.aerospace_defense,defense|ai|robotics,high,p14-queue,merge candidate with entity 65972
@@ -589,8 +588,6 @@ company_id,company,industry,themes,confidence,source,note
 1301,Minted,cons.retail,,high,p14-queue,
 1302,Compass Precision,ind.manufacturing,,high,p14-queue,
 1303,TAE Technologies,enr.clean,climate,high,p14-queue,fusion energy
-1304,Odyssey Therapeutics,hc.biotech,,high,p14-queue,
-1305,AgomAb Therapeutics,hc.biotech,,high,p14-queue,
 1306,Manipal Health Enterprises,hc.services,,high,p14-queue,Indian hospital chain
 1307,Serta Simmons Bedding,cons.brands,,high,p14-queue,post-restructuring
 1308,Gibson Brands,cons.brands,,high,p14-queue,guitars
@@ -774,7 +771,7 @@ company_id,company,industry,themes,confidence,source,note
 1486,Par Health,hc.services,,medium,p14-queue,2026-10-21: confirmed operating company
 1487,Ilumed,hc.services,,medium,p14-queue,2026-10-21: confirmed operating company
 1488,GridSource,ind.business_services,,medium,p14-queue,2026-10-21: confirmed operating company
-1489,Arena Brands,,,unclear,p14-queue,"2026-10-21: confirmed operating company, industry not yet classified"
+1489,Arena Brands,cons.brands,,medium,weekly-review,"Arena Brands: parent of Hatco (Stetson, Resistol hats) and western brands; 0000035402-26-006131; weekly review 2026-11-05"
 1490,Sapience Therapeutics,hc.biotech,,medium,p14-queue,Series B-1 preferred and warrants; 2026-10-21 review
 1491,BARBRI,cons.education,,high,p14-queue,BarBri Topco L.P.: bar-exam preparation; 2026-10-21 review
 1492,EverSaaS,tech.software,,medium,p14-queue,EverSaaS Holdings Pte. Ltd: software holding company; 2026-10-21 review
@@ -782,7 +779,7 @@ company_id,company,industry,themes,confidence,source,note
 1494,Golden NA Power,enr.power,,medium,p14-queue,2026-10-21: confirmed operating company
 1495,CCS Medical,hc.services,,high,p14-queue,Chronic Care Services (titles: CCS MEDICAL INC.(CHRONIC CARE)); 2026-10-21 review
 1496,Colony Labs,,,unclear,p14-queue,"business not confirmed; 2026-10-21: confirmed operating company, industry not yet classified"
-1497,Ciro Holding,,,unclear,p14-queue,"Argentina; business not confirmed; 2026-10-21: confirmed operating company, industry not yet classified"
+1497,Ciro Holding,hc.services,,low,weekly-review,Ciro Holding S.A.: Buenos Aires holding company whose listed subsidiaries include Swiss Medical S.A. (health plans and clinics); 0000880859-26-000161; weekly review 2026-11-05
 1498,Lumilens,tech.semis,ai,medium,p14-queue,2026-10-21: confirmed operating company
 1499,Mining Investments Resources,mat.mining,,medium,p14-queue,2026-10-21: confirmed operating company
 1500,Drafteame,comm.media,,medium,p14-queue,Brazil fantasy sports; 2026-10-21: confirmed operating company
@@ -790,12 +787,12 @@ company_id,company,industry,themes,confidence,source,note
 1502,BlueVoyant,tech.security,,high,p14-queue,BlueVoyant LLC / Inc.; 2026-10-21 review
 1503,Vantage Airport Group,ind.transport,,medium,p14-queue,Vantage Airport Group (New York) LLC: airport operator; 2026-10-21 review
 1504,ClareMedica,hc.services,,medium,p14-queue,"ClareMedica Parent Holdings, LP Class A units; 2026-10-21 review"
-1505,Invisible Narratives,,,unclear,p14-queue,Series A preferred; business not confirmed; 2026-10-21 review
+1505,Invisible Narratives,comm.media,,high,weekly-review,"Invisible Narratives: digital content studio (creator IP incl. Skibidi Toilet), founded by ex-Paramount president Adam Goodman; 0001049169-26-002356; weekly review 2026-11-05"
 1506,Massiv Brands,cons.brands,,medium,p14-queue,2026-10-21: confirmed operating company
 1507,CuraeChoice,hc.services,,medium,p14-queue,2026-10-21: confirmed operating company
 1508,Central Nevada Gold,mat.mining,,medium,p14-queue,2026-10-21: confirmed operating company
 1509,Revenant Energy,enr.oil_gas,,medium,p14-queue,2026-10-21: confirmed operating company
-1510,Codefied,,,unclear,p14-queue,"2026-10-21: confirmed operating company, industry not yet classified"
+1510,Codefied,tech.software,,high,weekly-review,"Codefied Inc. runs Housecall Pro, field-service software for home-service businesses (its own terms of service); weekly review 2026-12-28"
 1511,Nuture,cons.food,,medium,p14-queue,2026-10-21: confirmed operating company
 1512,Bizzy,tech.software,,medium,p14-queue,2026-10-21: confirmed operating company
 1513,Cutting Edge Group,comm.media,,medium,p14-queue,film music rights; 2026-10-21: confirmed operating company
@@ -827,7 +824,7 @@ company_id,company,industry,themes,confidence,source,note
 1539,Venture360 / Liquifi,tech.software,fintech,medium,p14-queue,"Venture360, Inc. Series A-2; 2026-10-21 review"
 1540,PPL Home Healthcare,hc.services,,medium,p14-queue,2026-10-21: confirmed operating company
 1541,Iterate Studio,tech.software,ai,medium,p14-queue,2026-10-21: confirmed operating company
-1542,Fortrex,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1542,Fortrex,ind.business_services,,medium,weekly-review,"Fortrex: food-plant sanitation services; its term-loan lenders took control in a restructuring, which fits the equity held only by BlackRock loan funds; 0002071691-26-023023; weekly review 2026-11-17"
 1543,OpenEvidence,hc.healthtech,ai,medium,p14-queue,"long tail, 2026-10-21"
 1544,Mitratech,tech.software,,medium,p14-queue,"long tail, 2026-10-21"
 1545,IsoTalent,tech.software,,medium,p14-queue,"long tail, 2026-10-21"
@@ -839,7 +836,6 @@ company_id,company,industry,themes,confidence,source,note
 1551,Incendia Therapeutics,hc.biotech,,medium,p14-queue,"long tail, 2026-10-21"
 1552,IQ Bar,cons.food,,medium,p14-queue,"long tail, 2026-10-21"
 1553,Procera Networks,tech.software,,medium,p14-queue,"long tail, 2026-10-21"
-1554,Tiernan Gold,mat.mining,,medium,p14-queue,"long tail, 2026-10-21"
 1555,Flowcode (DTX),tech.software,,medium,p14-queue,"long tail, 2026-10-21"
 1556,Home Service Champ,cons.services,,medium,p14-queue,"long tail, 2026-10-21"
 1557,P.J. Fitzpatrick,cons.services,,medium,p14-queue,"long tail, 2026-10-21"
@@ -851,7 +847,7 @@ company_id,company,industry,themes,confidence,source,note
 1563,Compass Education,cons.education,,medium,p14-queue,"long tail, 2026-10-21"
 1564,athenahealth,hc.healthtech,,medium,p14-queue,"long tail, 2026-10-21"
 1565,Illumio,tech.security,,medium,p14-queue,"long tail, 2026-10-21"
-1566,Ownors Technologies,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1566,Ownors Technologies,tech.consumer_internet,,low,weekly-review,"Ownors (Los Angeles, 2020): booking live sessions with entertainers and a creator-income app (Craft profile); Connetic Venture Capital Access Fund; 0001996211-26-000007; weekly review 2026-11-17"
 1567,Premier Modular Group,ind.manufacturing,,medium,p14-queue,"long tail, 2026-10-21"
 1568,GCM HVAC,ind.business_services,,medium,p14-queue,"long tail, 2026-10-21"
 1569,EFC International,ind.manufacturing,,medium,p14-queue,"long tail, 2026-10-21"
@@ -925,7 +921,7 @@ company_id,company,industry,themes,confidence,source,note
 1637,Healogics,hc.services,,medium,p14-queue,"long tail, 2026-10-21"
 1638,Kommu,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
 1639,Jeeves,fin.payments,fintech,medium,p14-queue,"long tail, 2026-10-21"
-1640,Fireroad Holdings,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1640,Fireroad Holdings,,,unclear,p14-queue,"long tail; Fireroad is a Cincinnati venture studio and holding company (launches and invests in startups), no single operating business; weekly review 2026-11-17"
 1641,Bolt Energy,enr.clean,climate,medium,p14-queue,"long tail, 2026-10-21"
 1642,Lycia Therapeutics,hc.biotech,,medium,p14-queue,"long tail, 2026-10-21"
 1643,Centric Brands,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"
@@ -951,7 +947,7 @@ company_id,company,industry,themes,confidence,source,note
 1663,Accredible (EdInvent),tech.software,,medium,p14-queue,"long tail, 2026-10-21"
 1664,ApplyBoard,cons.education,,medium,p14-queue,"long tail, 2026-10-21"
 1665,Cyware,tech.security,,medium,p14-queue,"long tail, 2026-10-21"
-1666,Big League Advance,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1666,Big League Advance,fin.banking,,medium,weekly-review,Big League Advance: pays minor-league baseball players up front for a share of future MLB earnings; RENN Fund; 0001193125-26-370870; weekly review 2026-11-17
 1667,Job&Talent,tech.software,,medium,p14-queue,"long tail, 2026-10-21"
 1668,Signifyd,tech.security,fintech,medium,p14-queue,"long tail, 2026-10-21"
 1669,American Academy Holdings,cons.education,,medium,p14-queue,"long tail, 2026-10-21"
@@ -969,7 +965,7 @@ company_id,company,industry,themes,confidence,source,note
 1681,Hikerkind,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"
 1682,Lazzaro Medical,hc.devices,,medium,p14-queue,"long tail, 2026-10-21"
 1683,ParkPayUSA,tech.software,,medium,p14-queue,"long tail, 2026-10-21"
-1684,Shappi,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1684,Shappi,ind.transport,,low,weekly-review,Shappi: SAFE the Sweater Cashmere Fund itself files under logistics technology; 0001193125-26-355255; weekly review 2026-11-17
 1685,The Nonsense Company,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
 1686,Cricket Valley Energy Center,enr.power,,medium,p14-queue,"long tail, 2026-10-21"
 1687,DistroKid,comm.media,,medium,p14-queue,"long tail, 2026-10-21"
@@ -990,7 +986,7 @@ company_id,company,industry,themes,confidence,source,note
 1702,Team Air Distributing,ind.business_services,,medium,p14-queue,"long tail, 2026-10-21"
 1703,Echo Logistics,ind.transport,,medium,p14-queue,"long tail, 2026-10-21"
 1704,Core Supplement,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"
-1705,Ebombo,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1705,Ebombo,tech.software,,low,weekly-review,Ebombo: employee-engagement software for companies (its own site); held by Connetic Venture Capital Access Fund; 0001996211-26-000007; weekly review 2026-11-23
 1706,Flexible Technology Solutions,tech.software,,medium,p14-queue,"long tail, 2026-10-21"
 1707,Houski,re.proptech,,medium,p14-queue,"long tail, 2026-10-21"
 1708,Ranked Media,comm.media,,medium,p14-queue,"long tail, 2026-10-21"
@@ -999,21 +995,21 @@ company_id,company,industry,themes,confidence,source,note
 1711,Cogency Global,ind.business_services,,medium,p14-queue,"long tail, 2026-10-21"
 1712,TripScout,tech.consumer_internet,,medium,p14-queue,"long tail, 2026-10-21"
 1713,Ingenovis Health,hc.services,,medium,p14-queue,"long tail, 2026-10-21"
-1714,Sortium,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1714,Sortium,comm.media,ai,medium,weekly-review,Sortium: Miami generative-AI gaming studio; ARK Venture Fund invested in its 2023 seed; 0000940400-26-036464; weekly review 2026-11-17
 1715,Applied Aerospace Structures,ind.aerospace_defense,,medium,p14-queue,"long tail, 2026-10-21"
 1716,De Soi,cons.food,,medium,p14-queue,"long tail, 2026-10-21"
 1717,PetVet Care Centers,hc.services,,medium,p14-queue,"long tail, 2026-10-21"
 1718,FEAT Socks,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"
 1719,Best Lawyers,comm.media,,medium,p14-queue,"long tail, 2026-10-21"
 1720,FragilePak,mat.materials,,medium,p14-queue,"long tail, 2026-10-21"
-1721,Cloudbreak,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1721,Cloudbreak,hc.services,,medium,weekly-review,"Cloudbreak Health (now Equiti): medical interpretation services, bought by GTCR in 2024 with Barings debt; Class A and B shares held by Barings Corporate and Participation Investors; 0001410368-26-088235; weekly review 2026-11-17"
 1722,Cosmed,hc.devices,,medium,p14-queue,"long tail, 2026-10-21"
 1723,VitalSource,cons.education,,medium,p14-queue,"long tail, 2026-10-21"
 1724,Resolute Forest Products,mat.materials,,medium,p14-queue,"long tail, 2026-10-21"
 1725,BKF Engineers,ind.business_services,,medium,p14-queue,"long tail, 2026-10-21"
 1726,Anchor Glass Container,mat.materials,,medium,p14-queue,"long tail, 2026-10-21"
 1727,Xfit Brands,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"
-1728,4Degrees,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1728,4Degrees,tech.software,,medium,weekly-review,4Degrees: relationship-intelligence CRM for private-market dealmakers (Chicago); seed held by Connetic Venture Capital Access Fund; 0001996211-26-000007; weekly review 2026-11-23
 1729,Branded Hospitality Group,cons.food,,medium,p14-queue,"long tail, 2026-10-21"
 1730,Cognata,ind.autonomy,ai,medium,p14-queue,"long tail, 2026-10-21"
 1731,Crew Home Technologies,re.proptech,,medium,p14-queue,"long tail, 2026-10-21"
@@ -1039,7 +1035,7 @@ company_id,company,industry,themes,confidence,source,note
 1751,Rock Labor,ind.business_services,,medium,p14-queue,"long tail, 2026-10-21"
 1752,Cority,tech.software,,medium,p14-queue,"long tail, 2026-10-21"
 1753,Conformal Medical,hc.devices,,medium,p14-queue,"long tail, 2026-10-21"
-1754,Elate,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1754,Elate,tech.software,,medium,weekly-review,"Elate, Inc.: strategy-execution software (Indianapolis), matched by name; held by Connetic Venture Capital Access Fund; 0001193125-26-481555; weekly review 2026-12-28"
 1755,Abertis Infraestructuras,ind.transport,,medium,p14-queue,"long tail, 2026-10-21"
 1756,Hornbeck Offshore,enr.oil_gas,,medium,p14-queue,"long tail, 2026-10-21"
 1757,SmartRIA,fin.wealth,fintech,medium,p14-queue,"long tail, 2026-10-21"
@@ -1054,8 +1050,8 @@ company_id,company,industry,themes,confidence,source,note
 1766,Stacks,fin.payments,fintech,medium,p14-queue,"long tail, 2026-10-21"
 1767,Stagetime,comm.media,,medium,p14-queue,"long tail, 2026-10-21"
 1768,Surf Therapeutics,hc.biotech,,medium,p14-queue,"long tail, 2026-10-21"
-1769,Whipz,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
-1770,Wonderlab,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1769,Whipz,cons.retail,fintech,medium,weekly-review,Whipz: Kansas City online used-car marketplace with financing for subprime and thin-credit buyers; held by Connetic Venture Capital Access Fund; 0001996211-26-000007; weekly review 2026-11-23
+1770,Wonderlab,hc.biotech,,medium,weekly-review,Wonderlab Bio: Boston off-the-shelf cell therapy company; Jetstream Venture Fund announced its investment in May 2026; 0002041672-26-000006; weekly review 2026-11-17
 1771,Heritage Energy,enr.oil_gas,,medium,p14-queue,"long tail, 2026-10-21"
 1772,Safety Products Holdings,ind.manufacturing,,medium,p14-queue,"long tail, 2026-10-21"
 1773,Grapefruit Health,hc.healthtech,,medium,p14-queue,"long tail, 2026-10-21"
@@ -1063,7 +1059,7 @@ company_id,company,industry,themes,confidence,source,note
 1775,Wellpath,hc.services,,medium,p14-queue,"long tail, 2026-10-21"
 1776,Sword Diagnostics,hc.tools,,medium,p14-queue,"long tail, 2026-10-21"
 1777,Gestalt Tech,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
-1778,Obra,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1778,Obra,cons.brands,,low,weekly-review,Obra: common stock the Sweater Cashmere Fund files under consumer goods and retail (marked near zero); 0001193125-26-355255; weekly review 2026-11-17
 1779,Gooder AI,tech.software,ai,medium,p14-queue,"long tail, 2026-10-21"
 1780,BBB Industries,ind.manufacturing,,medium,p14-queue,"long tail, 2026-10-21"
 1781,Shur-Co,ind.manufacturing,,medium,p14-queue,"long tail, 2026-10-21"
@@ -1072,7 +1068,7 @@ company_id,company,industry,themes,confidence,source,note
 1784,Ice House America,ind.manufacturing,,medium,p14-queue,"long tail, 2026-10-21"
 1785,Magna Legal Services,ind.business_services,,medium,p14-queue,"long tail, 2026-10-21"
 1786,MRC Impact,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
-1787,Nada Holdings,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1787,Nada Holdings,re.proptech,fintech,low,weekly-review,Nada: SAFE the Sweater Cashmere Fund files under financial and property technology; 0001193125-26-355255; weekly review 2026-11-17
 1788,Byju's (Think & Learn),cons.education,,medium,p14-queue,"long tail, 2026-10-21"
 1789,Bishop Street Underwriters,fin.insurance,,medium,p14-queue,"long tail, 2026-10-21"
 1790,Made With Love Wellness,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"
@@ -1098,7 +1094,7 @@ company_id,company,industry,themes,confidence,source,note
 1810,RapidAir,ind.manufacturing,,medium,p14-queue,"long tail, 2026-10-21"
 1811,Traffic and Parking Control,ind.business_services,,medium,p14-queue,"long tail, 2026-10-21"
 1812,Harrel Fish,ind.manufacturing,,medium,p14-queue,"long tail, 2026-10-21"
-1813,Cosm,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"
+1813,Cosm,comm.media,,high,weekly-review,Cosm: immersive dome venues for live sports and entertainment (was labeled consumer brands); ARK reports it as Cosm Experience Holdings; 0000940400-26-050951; weekly review 2026-12-28
 1814,Ziyad Brothers,cons.food,,medium,p14-queue,"long tail, 2026-10-21"
 1815,Dawgs Door and Window Guard,ind.manufacturing,,medium,p14-queue,"long tail, 2026-10-21"
 1816,Americo Chemical Products,mat.materials,,medium,p14-queue,"long tail, 2026-10-21"
@@ -1131,10 +1127,9 @@ company_id,company,industry,themes,confidence,source,note
 1843,Magic Leap,tech.semis,,medium,p14-queue,"long tail, 2026-10-21"
 1844,Rego Restaurant Holdings,cons.food,,medium,p14-queue,"long tail, 2026-10-21"
 1845,LeadsOnline,tech.software,,medium,p14-queue,"long tail, 2026-10-21"
-1846,DayZero,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1846,DayZero,tech.security,,medium,weekly-review,"DayZero, Inc. dba Haekka (the filing title): security-awareness training inside Slack; Haekka later acquired by Hook Security; 0001996211-26-000007; weekly review 2026-11-23"
 1847,Samson Investment Co.,enr.oil_gas,,medium,p14-queue,"long tail, 2026-10-21"
 1848,Morae Global,ind.business_services,,medium,p14-queue,"long tail, 2026-10-21"
-1849,RideNow Group,cons.retail,,medium,p14-queue,"long tail, 2026-10-21"
 1850,American Zinc Recycling,mat.materials,climate,medium,p14-queue,"long tail, 2026-10-21"
 1851,ReadySet Surgical,hc.devices,,medium,p14-queue,"long tail, 2026-10-21"
 1852,RPS Group,ind.business_services,,medium,p14-queue,"long tail, 2026-10-21"
@@ -1175,7 +1170,7 @@ company_id,company,industry,themes,confidence,source,note
 1887,PureWest,enr.oil_gas,,medium,p14-queue,"long tail, 2026-10-21"
 1888,Lecta,mat.materials,,medium,p14-queue,"long tail, 2026-10-21"
 1889,Riverbed Technology,tech.software,,medium,p14-queue,"long tail, 2026-10-21"
-1890,Lasalle Tools,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1890,Lasalle Tools,cons.brands,,low,weekly-review,"LaSalle Tools, Inc. dba Character (the filing title): a DIY home-improvement tools brand with a Connetic seed round (one directory listing); 0001996211-26-000007; weekly review 2026-11-23"
 1891,New Moda,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"
 1892,Ameriforge Group,ind.manufacturing,,medium,p14-queue,"long tail, 2026-10-21"
 1893,League One Volleyball,cons.services,,medium,p14-queue,"long tail, 2026-10-21"
@@ -1197,7 +1192,7 @@ company_id,company,industry,themes,confidence,source,note
 1909,Cap Hill Brands,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"
 1910,New Look Retailers,cons.retail,,medium,p14-queue,"long tail, 2026-10-21"
 1911,IO Light Holdings,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
-1912,Athlyt,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
+1912,Athlyt,tech.consumer_internet,,medium,weekly-review,"Athlyt (Boise): name-image-likeness (NIL) deals platform for athletes; CB Insights lists Connetic Ventures as investor, matching the holder; 0001996211-26-000007; weekly review 2026-11-23"
 1913,Card.io,tech.software,,medium,p14-queue,"long tail, 2026-10-21"
 1914,Chezuba,tech.software,,medium,p14-queue,"long tail, 2026-10-21"
 1915,Creators and Makers,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
@@ -1242,10 +1237,78 @@ company_id,company,industry,themes,confidence,source,note
 1954,Mythic,tech.semis,ai,medium,p14-queue,"long tail, 2026-10-21"
 1955,Service King,cons.services,,medium,p14-queue,"long tail, 2026-10-21"
 1956,Thrasio,cons.retail,,medium,p14-queue,"long tail, 2026-10-21"
-1957,Blaize,tech.semis,ai,medium,p14-queue,"long tail, 2026-10-21"
 1958,Berkline Benchcraft,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"
 1959,Volocopter,ind.aerospace_defense,,medium,p14-queue,"long tail, 2026-10-21"
 1960,Next Renewable Fuels,enr.clean,climate,medium,p14-queue,"long tail, 2026-10-21"
 1961,Affinion,ind.business_services,,medium,p14-queue,"long tail, 2026-10-21"
 1962,AFGlobal,enr.oil_gas,,medium,p14-queue,"long tail, 2026-10-21"
 1963,Getir,cons.retail,,medium,p14-queue,"long tail, 2026-10-21"
+1964,Souffle Therapeutics,hc.biotech,,medium,weekly-review,Souffle Therapeutics: RNA (siRNA) therapeutics developer; Fidelity Series rows 0000035402-26-006789; weekly review 2026-11-05
+1965,Epicrispr Biotechnologies,hc.biotech,,high,weekly-review,Epicrispr Biotechnologies (Epic Bio): epigenetic gene-editing therapies; 0000035402-26-006876; weekly review 2026-11-05
+1966,Build Holdco,,,unclear,weekly-review,"Build Holdco, LLC: Fidelity bond-fund equity (instrument NAH837000), operating business not found on the web; 0000035402-26-006860; weekly review 2026-11-05"
+1967,Velaura AI,tech.semis,ai,high,weekly-review,Velaura AI (formerly Auradine): low-power AI compute chips; Aug 2026 Series A led by Seligman Ventures; 0001410368-26-109470; weekly review 2026-11-05
+1968,Core Automation,tech.ai_models,ai,high,weekly-review,Core Automation: AI research lab (continual-learning agents) founded by ex-OpenAI VP Jerry Tworek; 0001410368-26-109470; weekly review 2026-11-05
+1969,Clockwork Systems,tech.software,ai,medium,weekly-review,Clockwork Systems (formerly Tick Tock Networks): network software for AI/GPU clusters (FleetIQ); LEI 549300N1JVMJVBPAI636; 0001410368-26-109470; weekly review 2026-11-05
+1970,Maven Robotics,ind.autonomy,robotics,high,weekly-review,Maven Robotics: general-purpose industrial robots; Sep 2026 $100M Series A led by RoboStrategy; 0000894189-26-030076; weekly review 2026-11-05
+1971,STG Logistics,ind.transport,,high,weekly-review,"STG Logistics: intermodal and container logistics; lenders took equity on exit from chapter 11 (Jul 2026); STG Distribution, LLC rows 0001112996-26-000422; weekly review 2026-11-05"
+1972,Eccentric Machines,ind.autonomy,robotics,medium,weekly-review,Eccentric Machines: actuators and motion control for robots; 0000894189-26-030076; weekly review 2026-11-05
+1973,Quantix (A&R Logistics),ind.transport,,high,weekly-review,Quantix (A&R Logistics): bulk chemical and plastics trucking and logistics; lender restructuring 2026; 0001112996-26-000422; weekly review 2026-11-05
+1974,Coco Robotics,ind.autonomy,robotics,high,weekly-review,"Coco Robotics (legal name Cyan Robotics, Inc.): sidewalk delivery robots; SAFE via SPV (filer id COCO_SPV_SAFE); 0000894189-26-030076; weekly review 2026-11-05"
+1975,Athletico Physical Therapy,hc.services,,high,weekly-review,"Athletico Physical Therapy: outpatient physical therapy clinics; Athletico Group, LLC rows 0000035402-26-006860; weekly review 2026-11-05"
+1976,Affinivax,hc.biotech,,high,weekly-review,Affinivax: vaccine developer (acquired by GSK in 2022); 0001752724-22-189683; weekly review 2026-11-05
+1977,United FP Holdings,cons.services,,medium,weekly-review,United FP (United PF) Holdings: Planet Fitness franchisee gyms; LEI 2549002AF6PASVP2G486; 0001410368-26-109087; weekly review 2026-11-05
+1978,Synchron,hc.devices,,high,weekly-review,"Synchron: brain-computer interface implant (Stentrode), Series D Nov 2025; 0000894189-26-030445; weekly review 2026-11-17"
+1979,Nourish,hc.services,,high,weekly-review,"Nourish: virtual registered-dietitian care billed to insurance (New York), Series B Apr 2025; 0001410368-26-115258; weekly review 2026-11-17"
+1980,Rightway,hc.services,,high,weekly-review,"Rightway Healthcare: care navigation and pharmacy benefit manager for employers, Series E Sep 2026; 0001410368-26-115258; weekly review 2026-11-17"
+1981,EnduroSat,ind.space,space,high,weekly-review,"EnduroSat: satellite maker (Sofia, Bulgaria), held through the Emphatic Partner Capital Kochav vehicle; 0000894189-26-030445; weekly review 2026-11-17"
+1982,Blue Origin,ind.space,space,high,weekly-review,"Blue Origin: Rockets, lunar landers and satellites; held through Blue Heavy Industries L.P. whose filing title is BLUE ORIGIN SERIES A PFD; first outside round (Coatue co-lead) announced 2026-12-07; 0001410368-26-121229; weekly review 2026-12-28"
+1983,VoltaGrid,enr.power,,high,weekly-review,VoltaGrid: Natural-gas microgrid and behind-the-meter power for data centers; Blackstone and Halliburton equity round closed Oct 2026; 0002071691-26-029129; weekly review 2026-12-28
+1984,TerraForm Power,enr.power,climate,high,weekly-review,TerraForm Power: Owns wind and solar plants; a Brookfield company; held by Brookfield Infrastructure Income Fund since 2023; 0001752724-24-128523; weekly review 2026-12-28
+1985,EnFin,fin.banking,climate|fintech,high,weekly-review,EnFin: Qcells' residential solar and storage financing arm; Oaktree joint venture; 0000894189-26-031923; weekly review 2026-12-28
+1986,OMNIA Partners,ind.business_services,,high,weekly-review,"OMNIA Partners: Group purchasing organization; the filings read TA NIPA Parent, LP (OMNIA Partners Inc) and NB Franklin LP (Omnia); 0001145549-25-055221; weekly review 2026-12-28"
+1987,Cardinal Data Power,tech.ai_infra,ai,high,weekly-review,Cardinal Data Power: Developer of powered AI data-center campuses in West Texas; Hood River in its July 2026 Series A; 0001193125-26-477352; weekly review 2026-12-28
+1988,Whatnot,tech.consumer_internet,,high,weekly-review,Whatnot: Live-shopping marketplace; 0001193125-26-475951; weekly review 2026-12-28
+1989,Temple View Capital,fin.banking,,medium,weekly-review,Temple View Capital: Lender to residential real estate investors; Oaktree took an equity stake and a forward capital commitment in July 2026; the filing's id (99TEMPLEFFA) suggests the line may be the loan purchase agreement; 0000894189-26-031923; weekly review 2026-12-28
+1990,Mariana Minerals,mat.mining,,high,weekly-review,Mariana Minerals: Builds and runs copper and lithium projects with its own software; $310M Series B Aug 2026; 0001193125-26-481098; weekly review 2026-12-28
+1991,The Lumber Manufactory,mat.materials,,high,weekly-review,"The Lumber Manufactory: Venture-backed builder of sawmills (New Albany, Mississippi); 0001193125-26-481098; weekly review 2026-12-28"
+1992,Enveda,hc.biotech,ai,high,weekly-review,Enveda: Drug discovery from plant chemistry; Series E Sept 2026 with T. Rowe Price Investment Management accounts; 0001099263-26-011803; weekly review 2026-12-28
+1993,The Boring Company,ind.transport,,medium,weekly-review,The Boring Company: Tunnels and the Vegas Loop passenger system; 0001410368-26-123431; weekly review 2026-12-28
+1994,Avicena,tech.semis,,high,weekly-review,Avicena: MicroLED optical chip-to-chip interconnects; 0001099263-26-011803; weekly review 2026-12-28
+1995,RAYUS Radiology,hc.services,,high,weekly-review,RAYUS Radiology: Outpatient imaging centers; 0001410368-26-117306; weekly review 2026-12-28
+1996,Circuit of the Americas,comm.media,,medium,weekly-review,Circuit of the Americas: Austin race track and live-event venue (COTA in the filing name); Carlyle credit funds financed it in Aug 2026; 0001410368-26-124305; weekly review 2026-12-28
+1997,TEP Government Holdings,re.real_estate,,high,weekly-review,TEP Government Holdings: 98 properties leased mainly to federal agencies; Eagle Point preferred equity in its 2026 recapitalization; 0001104659-26-131968; weekly review 2026-12-28
+1998,SPAN,enr.clean,climate,high,weekly-review,SPAN: Smart electrical panels for home electrification; 0001867090-26-000135; weekly review 2026-12-28
+1999,Stoke Space,ind.space,space,high,weekly-review,Stoke Space: Reusable rockets; 0000940400-26-050951; weekly review 2026-12-28
+2000,MatrixCare,hc.healthtech,,high,weekly-review,"MatrixCare: Software for senior-living, home-health and hospice providers; ResMed agreed in July 2026 to sell it to Frazier Healthcare Partners; 0001410368-26-117306; weekly review 2026-12-28"
+2001,SEG (Sports Entertainment Group),comm.media,,medium,weekly-review,"SEG (Sports Entertainment Group): Talent agency for football, cycling, gaming and entertainment; Partners Group, the holder, announced its investment in 2026; 0001410368-26-123786; weekly review 2026-12-28"
+2002,Cognition AI,tech.ai_models,ai,high,weekly-review,Cognition AI: AI software-engineering agent Devin; 0001193125-26-475951; weekly review 2026-12-28
+2003,Hatz AI,tech.software,ai,high,weekly-review,"Hatz AI: AI platform sold through managed service providers; The Private Shares Fund, the holder, is a named backer of its $24M Series A; 0001193125-26-472350; weekly review 2026-12-28"
+2004,Unlock Technologies,fin.banking,fintech,high,weekly-review,Unlock Technologies: Home equity agreements for homeowners; labeled like Hometap; 0001193125-26-478329; weekly review 2026-12-28
+2005,Industrial Defender,tech.security,,high,weekly-review,"Industrial Defender: Cybersecurity for industrial control systems; Banneker investment Jan 2026, as the filing title says; 0001049169-26-001076; weekly review 2026-12-28"
+2006,Olix,tech.semis,ai,high,weekly-review,Olix: London AI inference chip maker; $312M round Aug 2026; 0001193125-26-481098; weekly review 2026-12-28
+2007,Clay,tech.software,,high,weekly-review,Clay: Sales and go-to-market data software; 0001193125-26-481098; weekly review 2026-12-28
+2008,CuspAI,tech.ai_models,ai,high,weekly-review,CuspAI: AI models for discovering new materials; $450M Series B July 2026; 0001193125-26-481098; weekly review 2026-12-28
+2009,ICON Technology,ind.autonomy,robotics,medium,weekly-review,"ICON Technology: Robotic 3D-printed construction; $200M Series D Oct 2026 with CAZ, the holder; 0000910472-26-018150; weekly review 2026-12-28"
+2010,Simtra BioPharma Solutions,hc.tools,,medium,weekly-review,Simtra BioPharma Solutions: Contract manufacturer of sterile injectables; issuer Simtra US LLC in Oaktree's asset-backed fund (may be equipment financing); 0000894189-26-031923; weekly review 2026-12-28
+2011,Fab2,tech.semis,,high,weekly-review,Fab2: Compact chip fabs; Atomic Semi renamed in July 2026; 0001193125-26-481098; weekly review 2026-12-28
+2012,Impulse Space,ind.space,space,high,weekly-review,Impulse Space: In-space transport vehicles; 0001193125-26-481098; weekly review 2026-12-28
+2013,Tango Tango,tech.security,,medium,weekly-review,Tango Tango: Push-to-talk communications linking phones and radios for first responders (public-safety technology); 0000910472-26-018891; weekly review 2026-12-28
+2014,REEcycle,mat.materials,climate,high,weekly-review,"REEcycle: Recovers rare earths from magnets; a SPAC merger was proposed, not completed; 0001004726-26-012393; weekly review 2026-12-28"
+2015,Warhound,ind.aerospace_defense,defense,medium,weekly-review,Warhound: Breeds and trains military working dogs using genetics; ARK a named backer of the Oct 2026 seed round; 0000940400-26-050951; weekly review 2026-12-28
+2016,Real American Wrestling,comm.media,,high,weekly-review,Real American Wrestling: Freestyle wrestling league; 0000910472-26-018150; weekly review 2026-12-28
+2017,Astromech,tech.ai_models,ai,high,weekly-review,"Astromech: AI models that predict biological change; CAZ, the holder, took part in its Aug 2026 round; 0000910472-26-018150; weekly review 2026-12-28"
+2018,Precision Neuroscience,hc.devices,,high,weekly-review,Precision Neuroscience: Brain-computer interface implant; 0000940400-26-050951; weekly review 2026-12-28
+2019,Marquee Brands,cons.brands,,high,weekly-review,Marquee Brands: Owner of consumer brands; 0001410368-26-126070; weekly review 2026-12-28
+2020,Terrybear,cons.brands,,medium,weekly-review,Terrybear: Cremation urns and keepsakes; 0001410368-26-125127; weekly review 2026-12-28
+2021,TechData,hc.tools,,low,weekly-review,TechData: Probably TechData Service Company (clinical-trial biostatistics; Graham Partners); no public source names the holder's co-investment; 0001742951-26-000024; weekly review 2026-12-28
+2022,Conserv,tech.software,,high,weekly-review,Conserv: Preventive-conservation monitoring software for museums; 0000910472-26-008221; weekly review 2026-12-28
+2023,Shyld AI,hc.devices,ai,high,weekly-review,"Shyld AI: Autonomous UV disinfection devices for hospitals; the filing misspells the name, its id is SHYLDAI; 0000910472-26-008221; weekly review 2026-12-28"
+2024,For Days (Trashie),cons.services,climate,medium,weekly-review,For Days (Trashie): Consumer textile recycling service Trashie (the filer's id is TRASHIE); 0000910472-26-018891; weekly review 2026-12-28
+2025,iyris,mat.materials,climate,medium,weekly-review,iyris: Heat-blocking greenhouse covers; formerly RedSea; 0000910472-26-018891; weekly review 2026-12-28
+2026,Helsing,ind.aerospace_defense,ai|defense,high,weekly-review,Helsing: European defense AI software and strike drones; 0001193125-26-481098; weekly review 2026-12-28
+2027,Standout,ind.business_services,,high,weekly-review,Standout: Danish digital marketing group; Ares minority investment June 2026; 0001049169-26-002824; weekly review 2026-12-28
+2028,ScribeAmerica (HealthChannels),hc.services,,medium,weekly-review,ScribeAmerica (HealthChannels): Medical scribes for physicians and hospitals; 0000940400-26-046622; weekly review 2026-12-28
+2029,Gabe's,cons.retail,,low,weekly-review,Gabe's: Probably the West Virginia off-price retailer taken over by its lenders in Aug 2025; first reported 2025-09-30; no public source names the holding company; 0001410368-26-020652; weekly review 2026-12-28
+2030,Gamefam,comm.media,,high,weekly-review,Gamefam: Publisher of games on Roblox and similar platforms; 0000940400-26-050951; weekly review 2026-12-28
+2031,Immerse,cons.education,,medium,weekly-review,Immerse: Language learning in virtual reality; a OneAscent impact-fund update names it as a portfolio company; 0000910472-26-008221; weekly review 2026-12-28
+2032,Subsentio,tech.security,,high,weekly-review,Subsentio: Lawful-intercept and records compliance for carriers and law enforcement; 0000910472-26-008221; weekly review 2026-12-28
