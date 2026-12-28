@@ -4,7 +4,7 @@
 (sectors, v2.4.0) and P13. Vantage is live at **https://vantage-kian.duckdns.org** (Oracle Cloud Always Free VM on Pay
 As You Go, DuckDNS, HTTPS from Caddy, nightly SEC refresh, auto-deploy of every green commit on `main`;
 [DEPLOY.md](DEPLOY.md)). **`main` is protected:** changes go through a pull request with the CI checks green
-(`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). Waiting on
+(`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). The [backlog review](reviews/2026-12-28-backlog.md) (49 new companies, 28 links, generation 120 locally) is on branch `review/backlog-2026-12-28`, not merged. Waiting on
 the user: the Oracle security-list rule for SSH (DEPLOY.md 1A.6). Not started or deferred by choice: P7 (MCP server),
 P8's 30-night checkpoint. Next: the user's instructions.
 
@@ -67,7 +67,18 @@ On the server: `sudo vantage-run npm run doctor`; timers `vantage-nightly` (06:1
 `vantage-autodeploy` (5 min), `vantage-duckdns`. Units come from `setup.sh`, not from deploys; the live server also
 has `/etc/systemd/system/vantage-{nightly,monthly}.service.d/memory.conf` (5 GB cap, 3 GB heap; 2026-10-14).
 
-## Where things stand (2026-12-28, data and calculation audit: branch `data-audit-2026-12-28`, PR open)
+## Where things stand (2026-12-28, backlog review: branch `review/backlog-2026-12-28`, PR open)
+
+- **Asked:** screen the backlog of unreviewed private companies ([notes](reviews/2026-12-28-backlog.md)).
+- **Done:** all 358 names of $10M or more ($13.28B). 51 names became 49 new companies (ids 2033 to 2081), 28 were linked,
+  279 were noted (funds, property, loans, or the business is not named). Market 2026-10-31: 1,317 companies, $92.53B (F84).
+- **Checked:** 92 of 92 latest rows equal raw EDGAR; 61,486 API values equal an independent recompute; 559 tests (555 pass,
+  4 skipped, 0 fail); lint and Prettier clean. Not run: e2e, LIVE.
+- **Open:** 12 companies carry medium confidence; 6,859 names under $10M ($2.54B) are unscreened; some vehicles filed as
+  funds name a private company.
+- **Next prompt:** "screen the names under $10M" (after the merge).
+
+## Where things stand (2026-12-28, data and calculation audit: PR #70, merged)
 
 - **Asked:** audit all math, data, calculations and filters, at market, issuer, fund and manager level, against the
   SEC filings.
