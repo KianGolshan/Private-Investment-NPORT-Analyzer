@@ -121,6 +121,8 @@ export default function Overview({ base, sq, subject, name, newest }: ViewProps)
     ) : (
       r.label
     );
+  // relabeled: class rows only (a filer's "Series D" becoming "Series D-1"), so every row adds up
+  const otherOf = (r: Row) => sum(r.started) + sum(r.stopped) + sum(r.valueOnly) + sum(r.relabeled ?? []);
   const columns: Column<Row>[] = [
     {
       id: 'label',
@@ -152,13 +154,16 @@ export default function Overview({ base, sq, subject, name, newest }: ViewProps)
     {
       id: 'other',
       header: 'Other changes',
-      value: r => sum(r.started) + sum(r.stopped) + sum(r.valueOnly),
+      value: otherOf,
       num: true,
       render: r => {
-        const v = sum(r.started) + sum(r.stopped) + sum(r.valueOnly);
+        const v = otherOf(r);
         return <span class={tone(v)}>{moneyDelta(v)}</span>;
       },
-      title: 'Funds that started or stopped filing, and rows with no share count',
+      title:
+        by === 'class'
+          ? 'Funds that started or stopped filing, rows with no share count, and holdings the fund relabeled into or out of the class'
+          : 'Funds that started or stopped filing, and rows with no share count',
     },
   ];
   const periodText = p ? `${p.periods[i0]?.label ?? ''} – ${p.periods[i1]?.label ?? ''}` : '';

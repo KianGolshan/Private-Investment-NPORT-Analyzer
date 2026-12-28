@@ -1,6 +1,6 @@
 import { useMemo } from 'preact/hooks';
 import { qs, useApi } from '../../api/client';
-import type { FundFilings, Xray, XrayCompare, XrayHolding, XrayReturns } from '../../api/types';
+import type { FundFilings, PrivateKind, Xray, XrayCompare, XrayHolding, XrayReturns } from '../../api/types';
 import {
   companyPath,
   entityPath,
@@ -32,7 +32,14 @@ type Props = { fund: FundFilings; name: string };
 const RETURNS_BASIS =
   "Mark-implied proxies from the fund's own marks, not real returns: each purchase is costed at the mark of the filing " +
   'where it first appears or grows; a holding that leaves the private book is counted at its last mark';
-const KIND_LABEL = { company: 'operating company', fund: 'fund interest', vehicle: 'opaque vehicle' } as const;
+const KIND_LABEL: Record<PrivateKind, string> = {
+  company: 'operating company',
+  fund: 'fund interest',
+  clo: 'CLO',
+  insurance: 'insurance vehicle',
+  vehicle: 'opaque vehicle',
+};
+const KINDS = Object.keys(KIND_LABEL) as PrivateKind[];
 
 /** The filing picker shared by the three tabs (?filing=<accession>, default the newest). */
 function useFiling(fund: FundFilings) {
@@ -96,7 +103,7 @@ export function XRay({ fund, name }: Props) {
                 sub={`of private value · ${num(d.costCoverage.positions)} positions at ${multiple(d.costCoverage.valueToCost)} cost (N-CSR)`}
               />
             )}
-            {(['company', 'fund', 'vehicle'] as const).map(k => (
+            {KINDS.filter(k => (k !== 'clo' && k !== 'insurance') || d.privateByKind[k]?.rows).map(k => (
               <Kpi
                 key={k}
                 label={d.privateByKind[k].label}
@@ -193,7 +200,7 @@ export function XRay({ fund, name }: Props) {
               maxHeight={620}
               totals={rs => ({
                 name: `${num(rs.length)} positions`,
-                value: moneyC(rs.reduce((s, h) => s + h.marketValue, 0)),
+                value: moneyC(rs.reduce((s, h) => s + Math.max(0, h.marketValue), 0)), // below $0 counts as $0 (trap 57)
               })}
             />
           </Card>

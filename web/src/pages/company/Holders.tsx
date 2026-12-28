@@ -199,7 +199,7 @@ export default function Holders({ base, sq, name, newest, openPosition }: ViewPr
     {
       id: 'dPos',
       header: 'From positions',
-      value: r => r.leg?.positionEffect ?? null,
+      value: r => (r.leg ? r.leg.positionEffect + r.leg.otherEffect : null),
       num: true,
       render: r => deltaCell(r, l => l.positionEffect + l.otherEffect, moneyDelta),
       title: 'Shares added or removed at the prior mark (rows with no share count: their value change)',

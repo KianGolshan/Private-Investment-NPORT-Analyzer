@@ -92,15 +92,17 @@ export function FirmChanges({
             <Kpi label="Changes" value={num(d.count)} sub="fund filings × companies" />
             <Kpi
               label="From positions"
-              value={
-                <span class={tone(d.totals.positionEffect + d.totals.otherEffect)}>
-                  {moneyDelta(d.totals.positionEffect + d.totals.otherEffect)}
-                </span>
-              }
+              value={<span class={tone(d.totals.positionEffect)}>{moneyDelta(d.totals.positionEffect)}</span>}
+              sub="shares first reported, added, reduced, no longer reported, at the prior mark"
             />
             <Kpi
               label="From marks"
               value={<span class={tone(d.totals.markEffect)}>{moneyDelta(d.totals.markEffect)}</span>}
+            />
+            <Kpi
+              label="Other changes"
+              value={<span class={tone(d.totals.otherEffect)}>{moneyDelta(d.totals.otherEffect)}</span>}
+              sub="funds that started filing; rows with no share count"
             />
             <Kpi
               label="First reported · added · reduced · no longer"

@@ -125,7 +125,6 @@ company_id,company,industry,themes,confidence,source,note
 125,Alliant Cali,fin.insurance,,medium,p14-review,Alliant Insurance entity
 126,Mirador Therapeutics,hc.biotech,,high,p14-review,
 127,Somatus,hc.services,,high,p14-review,
-128,Apnimed,hc.biotech,,high,p14-review,
 129,Checkout Payments,fin.payments,fintech,high,p14-review,
 130,OneTrust,tech.security,,high,p14-review,
 131,Selecta Group,cons.food,,high,p14-review,vending
@@ -157,7 +156,6 @@ company_id,company,industry,themes,confidence,source,note
 157,Talwandi Sabo Power,enr.power,,high,p14-review,
 159,Airwallex,fin.payments,fintech,high,p14-review,
 160,Hadrian Automation,ind.manufacturing,defense|robotics,high,p14-review,
-162,City Therapeutics,hc.biotech,,high,p14-review,
 163,True Anomaly,ind.space,space|defense,high,p14-review,
 164,Boom Technology,ind.aerospace_defense,,high,p14-review,
 165,Fluidstack,tech.ai_infra,ai,high,p14-review,
@@ -201,7 +199,6 @@ company_id,company,industry,themes,confidence,source,note
 912,Brain Corp,ind.autonomy,ai|robotics,high,p14-queue,
 913,Workrise,tech.software,,high,p14-queue,energy workforce marketplace
 914,Crescent Midstream,enr.oil_gas,,high,p14-queue,
-915,Obsidian Therapeutics,hc.biotech,,high,p14-queue,
 916,Akur8,tech.software,ai|fintech,high,p14-queue,insurance pricing software
 917,Envision Healthcare,hc.services,,high,p14-queue,
 918,GenOn,enr.power,,high,p14-queue,
@@ -403,7 +400,6 @@ company_id,company,industry,themes,confidence,source,note
 1116,SWG Brands (Hello Cake),cons.brands,,medium,p14-queue,
 1117,Varda Space Industries,ind.space,space,high,p14-queue,
 1118,Iracore International,ind.manufacturing,,medium,p14-queue,
-1119,Iambic Therapeutics,hc.biotech,ai,high,p14-queue,AI drug discovery
 1120,Tessera Therapeutics,hc.biotech,,high,p14-queue,
 1121,Kong,tech.software,,high,p14-queue,API platform
 1122,Consensys,fin.crypto,crypto,high,p14-queue,
@@ -588,7 +584,6 @@ company_id,company,industry,themes,confidence,source,note
 1301,Minted,cons.retail,,high,p14-queue,
 1302,Compass Precision,ind.manufacturing,,high,p14-queue,
 1303,TAE Technologies,enr.clean,climate,high,p14-queue,fusion energy
-1306,Manipal Health Enterprises,hc.services,,high,p14-queue,Indian hospital chain
 1307,Serta Simmons Bedding,cons.brands,,high,p14-queue,post-restructuring
 1308,Gibson Brands,cons.brands,,high,p14-queue,guitars
 1309,Veritas Technologies,tech.security,,medium,p14-queue,
@@ -923,7 +918,6 @@ company_id,company,industry,themes,confidence,source,note
 1639,Jeeves,fin.payments,fintech,medium,p14-queue,"long tail, 2026-10-21"
 1640,Fireroad Holdings,,,unclear,p14-queue,"long tail; Fireroad is a Cincinnati venture studio and holding company (launches and invests in startups), no single operating business; weekly review 2026-11-17"
 1641,Bolt Energy,enr.clean,climate,medium,p14-queue,"long tail, 2026-10-21"
-1642,Lycia Therapeutics,hc.biotech,,medium,p14-queue,"long tail, 2026-10-21"
 1643,Centric Brands,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"
 1644,Solaray,,,unclear,p14-queue,"long tail, 2026-10-21; industry not yet classified"
 1645,Nielsen-Kellerman,ind.manufacturing,,medium,p14-queue,"long tail, 2026-10-21"
@@ -1037,7 +1031,6 @@ company_id,company,industry,themes,confidence,source,note
 1753,Conformal Medical,hc.devices,,medium,p14-queue,"long tail, 2026-10-21"
 1754,Elate,tech.software,,medium,weekly-review,"Elate, Inc.: strategy-execution software (Indianapolis), matched by name; held by Connetic Venture Capital Access Fund; 0001193125-26-481555; weekly review 2026-12-28"
 1755,Abertis Infraestructuras,ind.transport,,medium,p14-queue,"long tail, 2026-10-21"
-1756,Hornbeck Offshore,enr.oil_gas,,medium,p14-queue,"long tail, 2026-10-21"
 1757,SmartRIA,fin.wealth,fintech,medium,p14-queue,"long tail, 2026-10-21"
 1758,Forecastr,tech.software,fintech,medium,p14-queue,"long tail, 2026-10-21"
 1759,LR Health & Beauty,cons.brands,,medium,p14-queue,"long tail, 2026-10-21"

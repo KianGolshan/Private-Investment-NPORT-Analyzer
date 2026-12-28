@@ -201,14 +201,15 @@ test('X-Ray: the private book splits into operating companies, fund interests an
     .map(r => r.fund_key)) {
     const x = fund.xray(db, fundKey);
     const parts = Object.values(x.privateByKind);
-    assert.deepEqual(Object.keys(x.privateByKind), ['company', 'fund', 'vehicle']);
+    assert.deepEqual(Object.keys(x.privateByKind), ['company', 'fund', 'clo', 'insurance', 'vehicle']);
     assert.equal(
       parts.reduce((n, p) => n + p.rows, 0),
       x.privateHoldingsCount,
       fundKey
     );
     assert.ok(Math.abs(parts.reduce((n, p) => n + p.valueUSD, 0) - x.privateValueUSD) < 0.01, fundKey);
-    for (const h of x.privateHoldings) assert.ok(['company', 'fund', 'vehicle'].includes(h.privateKind));
+    for (const h of x.privateHoldings)
+      assert.ok(['company', 'fund', 'clo', 'insurance', 'vehicle'].includes(h.privateKind));
   }
   // Growth Fund of America's private book at F2 is operating companies only.
   const gfa = fund.xray(db, GFA, F2);
@@ -286,4 +287,40 @@ test('X-Ray: a named unreviewed row stays private or not by its category (the fa
   const ne = fund.xray(db, 'S000011440', '0001398344-26-009765');
   for (const h of ne.privateHoldings) assert.ok(h.company || h.unreviewed?.key, h.name);
   for (const h of ne.notPrivate) assert.notEqual(h.reason, fund.UNNAMED_REASON);
+});
+
+// Audit 2026-12-28 (F80): a reviewed fund interest, CLO or insurance vehicle was counted
+// under "operating companies" on the fund page (165 funds, $10.6B at their newest filings).
+test('X-Ray: a reviewed company counts under its own category, and the kinds still sum to the total', () => {
+  const Database = require('better-sqlite3');
+  const copy = new Database(db.serialize());
+  const x0 = fund.xray(copy, GFA, F2);
+  const id = x0.privateHoldings.find(h => h.company).company.id;
+  const value = x0.privateHoldings.filter(h => h.company?.id === id).reduce((s, h) => s + h.marketValue, 0);
+  assert.ok(value > 0);
+  for (const category of ['fund', 'clo', 'insurance']) {
+    copy.prepare('UPDATE companies SET category = ? WHERE id = ?').run(category, id);
+    const x = fund.xray(copy, GFA, F2);
+    assert.ok(Math.abs(x.privateByKind[category].valueUSD - value) < 0.01, category);
+    assert.ok(Math.abs(x.privateByKind.company.valueUSD - (x0.privateValueUSD - value)) < 0.01, category);
+    assert.ok(Math.abs(x.privateValueUSD - x0.privateValueUSD) < 0.01, category);
+  }
+  copy.close();
+});
+
+// Trap 57: a row filed below $0 counts as $0 in the fund's totals, as in the firm book and
+// the company page; the row itself keeps the filed value (AB CarVal, 0001410368-26-123986).
+test('X-Ray: a private row filed below $0 counts as $0 in every total and still shows the filed value', () => {
+  const Database = require('better-sqlite3');
+  const copy = new Database(db.serialize());
+  const x0 = fund.xray(copy, GFA, F2);
+  const h0 = x0.privateHoldings.find(h => h.marketValue > 0);
+  copy.prepare('UPDATE holdings SET value_usd = -500000 WHERE accession = ? AND row_key = ?').run(F2, h0.rowKey);
+  const x = fund.xray(copy, GFA, F2);
+  assert.ok(Math.abs(x.privateValueUSD - (x0.privateValueUSD - h0.marketValue)) < 0.01);
+  const parts = o => Object.values(o).reduce((s, v) => s + (v.valueUSD ?? v), 0);
+  for (const o of [x.privateByKind, x.byInstrumentType, x.byCountry])
+    assert.ok(Math.abs(parts(o) - x.privateValueUSD) < 0.01);
+  assert.equal(x.privateHoldings.find(h => h.rowKey === h0.rowKey).marketValue, -500000);
+  copy.close();
 });

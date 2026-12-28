@@ -67,9 +67,34 @@ On the server: `sudo vantage-run npm run doctor`; timers `vantage-nightly` (06:1
 `vantage-autodeploy` (5 min), `vantage-duckdns`. Units come from `setup.sh`, not from deploys; the live server also
 has `/etc/systemd/system/vantage-{nightly,monthly}.service.d/memory.conf` (5 GB cap, 3 GB heap; 2026-10-14).
 
-## Where things stand (2026-12-28, audit findings 2 to 4 and trap 66: branch `fix-audit-findings`)
+## Where things stand (2026-12-28, data and calculation audit: branch `data-audit-2026-12-28`, PR open)
 
-- **Asked:** "start the next fixes" after PR #68 merged. Built and tested; not merged yet.
+- **Asked:** audit all math, data, calculations and filters, at market, issuer, fund and manager level, against the
+  SEC filings.
+- **Clean:**
+  - Coverage: 367,458 N-PORT filings in the EDGAR indexes 2019Q4 to 2026Q4, all stored, none extra.
+  - Raw filings: the 1,117 newest filings behind current private holdings re-read (849,921 rows); 13,830 of 13,830
+    stored company rows match in name, shares, value, unit, level and % of net assets.
+  - Independent recompute (own code) on generation 118: 60,990 as-of checks (Market, filters, sectors, firms,
+    countries, every company), 3,671 bridge, pivot and drill checks, 45,637 class cells, 46,707 checks of Activity,
+    "filed by", Movers, Newly reported, tracked and marks vs others, 110 mark-index points: 0 wrong.
+- **Fixed, with tests:** fund interests counted as operating companies on fund pages (F80, 165 funds, $10.6B); class
+  rows that did not add up after a relabel (F81, trap 76); "From positions" on firm Changes and the timeline including
+  funds that started filing (F82); rows below $0 lowering fund totals (9 funds, $3.1M); the Holders sort and export
+  differing from the screen; marks under half a cent shown as $0.00; "mark moved" on pure splits.
+- **Listings (F83, trap 77):** seven companies are listed now (Apnimed, Obsidian, Manipal Health, Lycia, City, Iambic,
+  Hornbeck). The nightly catch-up now collects listing evidence; filings stored before this change have none until the
+  2026q4 bulk quarter loads.
+- **Open:** the keep-rule gap (trap 78, about $150M); Boxabl has one Level 1 row ($300,732, 0000035402-26-006810), too
+  little to call it listed. In four filings the SEC's bulk file has more rows than the filing's XML (2 to 98 rows); no
+  company row is affected. Holdings with no share count do not appear in Activity when only their value changed.
+- **Tests:** 559 offline (555 pass, 4 skipped, 0 fail), web 73 of 73, lint, Prettier and build clean.
+- **Not run:** e2e, LIVE, a refresh (ask first). Local warehouse: generation 118; the live site changes on merge.
+- **Next prompt:** "decide on trap 78" (after the merge).
+
+## Where things stand (2026-12-28, audit findings 2 to 4 and trap 66: PR #69, merged)
+
+- **Asked:** "start the next fixes" after PR #68 merged. Merged 2026-12-28.
 - **Fund returns (trap 66, F78):** a unit count refiled on a new basis books only its change in value. 35 funds change,
   every one with such a holding; Partners Group Private Equity 11,400x → 1.16x. Under $1,000 of proxy cost: no multiple.
 - **Payment rights (trap 75, F79):** CVR, milestone and escrow lines are their own class, "CVR or escrow", and the company

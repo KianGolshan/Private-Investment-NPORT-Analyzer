@@ -17,6 +17,7 @@ const { tmpDir } = require('./helpers/tmp');
 const { openWarehouse } = require('../lib/warehouse/db');
 const { ingestBulkZip } = require('../lib/warehouse/bulk-ingest');
 const { ingestDelta, parseFormIndex, indexQuarters, defaultSince } = require('../lib/warehouse/delta');
+const { filingQuarter } = require('../lib/warehouse/listing-evidence');
 const { downloadQuarter } = require('../lib/warehouse/bulk-source');
 const { refresh, claimRun, republishedQuarters, STALE_RUN_MS } = require('../lib/warehouse/refresh');
 
@@ -149,6 +150,44 @@ test('ingestDelta: resumable — a second run skips filings already loaded', asy
   assert.equal(again.listed, 8);
   assert.equal(again.loaded, 0, 'no XML refetched (no interceptors left)');
   db.close();
+});
+
+// Trap 77: evidence came only with a bulk quarter, so a company listed since the
+// newest one read as "no longer reported" (Apnimed, 2026-12-28).
+const evidence = db =>
+  db
+    .prepare('SELECT issuer_key, quarter, rows, filings, value_usd FROM listing_evidence ORDER BY issuer_key')
+    .all()
+    .map(r => ({ ...r, value_usd: Math.round(r.value_usd) }));
+test('ingestDelta: listing evidence equals the bulk quarter’s for the same filings, never counted twice', async () => {
+  const bulk = openWarehouse(':memory:');
+  await ingestBulkZip(bulk, ZIP, { quarter: '2026q2' });
+  const inBulk = new Set(Object.keys(manifest.filings));
+  const skip = ENTRIES.map(e => e.accession).filter(a => !inBulk.has(a));
+  const want = evidence(bulk);
+  assert.ok(want.length > 0);
+
+  const db = openWarehouse(':memory:');
+  mockIndex(2);
+  mockXml({ skip: [...skip, [...inBulk][0]] }); // one filing arrives a night later
+  await ingestDelta(db, { since: '2026-04-01', until: '2026-06-30', batchSize: 2 });
+  mockXml({ skip });
+  await ingestDelta(db, { since: '2026-04-01', until: '2026-06-30', batchSize: 2 });
+  assert.deepEqual(evidence(db), want);
+
+  await ingestBulkZip(db, ZIP, { quarter: '2026q2' });
+  assert.deepEqual(evidence(db), want, 'the bulk quarter replaces the catch-up rows');
+  db.close();
+  bulk.close();
+});
+
+test('filingQuarter: the bulk quarter a filing date belongs to', () => {
+  assert.deepEqual(['2026-01-01', '2026-03-31', '2026-04-01', '2026-12-23'].map(filingQuarter), [
+    '2026q1',
+    '2026q1',
+    '2026q2',
+    '2026q4',
+  ]);
 });
 
 test('ingestDelta: a failed filing is recorded, retried next run, and cleared once it loads', async () => {

@@ -564,3 +564,75 @@ test('firms: a co-advised fund counts in full for each firm and once in uniqueVa
   assert.deepEqual([none.uniqueValue, none.uniqueFunds], [0, 0]);
   copy.close();
 });
+
+// Audit 2026-12-28 (trap 76, F81): a holding the filer relabels ("Series D" to "Series D-1")
+// leaves one class row and joins another. Every class row adds up, at every window and
+// period, and the moves cancel over the company.
+test('pivot by class: start + changes + relabeled = end in every cell, and relabels cancel in the total', () => {
+  const FLOWS = ['firstReported', 'added', 'reduced', 'exited', 'mark', 'valueOnly', 'started', 'stopped', 'relabeled'];
+  const Database = require('better-sqlite3');
+  const copy = new Database(db.serialize());
+  // a relabel in the middle of a real history: every later filing of one fund's Stripe key under a new label
+  const id = idOf('Stripe');
+  const [key] = ['ECS282034'];
+  const dates = copy
+    .prepare(
+      `SELECT report_date d FROM position_facts WHERE company_id = ? AND instrument_key = ? AND fund_key = 'S000009228'
+       ORDER BY 1`
+    )
+    .all(id, key)
+    .map(r => r.d);
+  const at = dates[Math.floor(dates.length / 2)];
+  copy
+    .prepare(
+      `UPDATE position_facts SET class_label = 'Series Z-1'
+       WHERE company_id = ? AND instrument_key = ? AND fund_key = 'S000009228' AND report_date >= ?`
+    )
+    .run(id, key, at);
+  let moved = 0;
+  for (const [ref, handle] of [
+    [null, db],
+    [{ companyId: id }, copy],
+    [null, copy],
+  ])
+    for (const [from, to, period] of [
+      [QUARTERS[0], '2026-06-30', 'year'],
+      ['2025-06-30', '2026-06-30', 'quarter'],
+      ['2026-02-10', '2026-06-15', 'month'],
+    ]) {
+      const p = analysis.pivot(handle, { ref, rows: 'class', period, from, to, limit: 1e6 });
+      for (const r of [...p.results, { key: 'total', ...p.total }]) {
+        let prev = r.startValue;
+        r.value.forEach((v, i) => {
+          const sum = FLOWS.reduce((t, k) => t + r[k][i], 0);
+          assert.ok(Math.abs(v - prev - sum) < 0.01, `${r.key} ${p.periods[i].label}: ${v - prev} vs ${sum}`);
+          prev = v;
+        });
+      }
+      assert.ok(p.total.relabeled.every(v => Math.abs(v) < 0.01));
+      if (handle === copy) moved += p.results.reduce((t, r) => t + r.relabeled.reduce((s, v) => s + Math.abs(v), 0), 0);
+    }
+  assert.ok(moved > 0, 'the relabel is measured');
+  // other rows do not carry the measure
+  assert.equal(analysis.pivot(db, { rows: 'firm' }).total.relabeled, undefined);
+  copy.close();
+});
+
+// Audit 2026-12-28 (F82): "From positions" on a firm's Changes tab counted holdings of funds
+// that started filing (Robinhood: +$541.4M against +$224.9M on its Overview).
+test('firm changes and timeline: from positions is the bridge’s; funds that started filing are other changes', () => {
+  const from = '2018-12-31';
+  let started = 0;
+  const cents0 = v => cents(v) + 0; // -0 is 0
+  for (const { id, name } of firm.firms(db, { limit: 1e6 }).results.filter(f => f.fundsManaged)) {
+    const c = firm.firmChanges(db, id, { since: '2019-01-01' });
+    const b = analysis.bridge(db, { scope: scope({ firm: [id] }), from, to: c.until });
+    started += c.byType.firstFiling || 0;
+    assert.equal(cents0(c.totals.positionEffect), cents0(b.positionEffect), name);
+    const { valueChange, positionEffect, markEffect, otherEffect } = c.totals;
+    assert.equal(cents0(positionEffect + markEffect + otherEffect), cents0(valueChange), name);
+    const t = analysis.timeline(db, { firm: id });
+    assert.equal(cents0(t.companies.reduce((s, x) => s + x.positionEffect, 0)), cents0(b.positionEffect), name);
+  }
+  assert.ok(started > 0, 'a fund with a holding in its first stored filing is covered');
+});
