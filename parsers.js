@@ -688,6 +688,15 @@ function matchFundXRayPositions(currentHoldings, priorHoldings) {
   return pairs;
 }
 
+// The share factor between a matched pair of holdings. Units restated with a
+// re-mark (trap 63) are read only when the filer's own id or the CUSIP says it is
+// one security: a pair matched by name alone may be a share exchange (Nscale 60:1).
+function pairSplit(prior, current) {
+  const same = key => key(prior) != null && key(prior) === key(current);
+  const remark = same(h => (h.filerId ? String(h.filerId).trim() : null)) || same(cusipKeyOf);
+  return detectSplit(prior, current, { remark });
+}
+
 // Like deltaBlock, but the prior value is restated onto the current basis
 // (prior × factor) before differencing — used across a stock split.
 function splitAdjustedBlock(current, prior, factor) {
@@ -722,7 +731,7 @@ function buildFundXRayComparison(current, prior) {
     // constant value; without adjusting for it, the "position sizing" effect
     // balloons and the price effect reads as a markdown (real case: a 5-for-1
     // split at a SpaceX SPV holding).
-    const splitRatio = status === 'held' ? detectSplit(p, c) : null;
+    const splitRatio = status === 'held' ? pairSplit(p, c) : null;
     const k = splitRatio || 1;
     const marketValue = deltaBlock(c?.marketValue, p?.marketValue);
     const pctOfNetAssets = deltaBlock(c?.pctOfNetAssets, p?.pctOfNetAssets);
@@ -963,7 +972,7 @@ function buildPositionReturns(periods) {
         pos.lastDate = dateStr;
         pos.currentValue = c.marketValue || 0;
         const canLot = pos.shares > 0 && c.shares > 0 && c.pricePerShare != null && c.pricePerShare > 0;
-        const split = detectSplit(pos.lastHolding, c);
+        const split = pairSplit(pos.lastHolding, c);
         if (split && !pos.lotsUnavailable) {
           // Units rescaled at ~constant value: no capital moved. Restate the
           // lots' units so later partial sales use the right proportions.

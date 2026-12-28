@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { edgarUrl, moneyC, moneyDelta, pct, price, share, slugOf } from '../src/lib/format';
+import { edgarUrl, moneyC, moneyDelta, pct, price, share, slugOf, splitText } from '../src/lib/format';
 import { toCsv } from '../src/lib/export';
 
 describe('format', () => {
@@ -28,6 +28,12 @@ describe('format', () => {
   it('per-share only for share rows (trap 40)', () => {
     expect(price(63, 'NS')).toBe('$63.00/sh');
     expect(price(4115.38, 'OU')).toBe('$4,115.38/unit');
+  });
+  it('a split reads as a split, restated units never do (trap 63)', () => {
+    expect(splitText(10)).toBe('split 10:1');
+    // Climeworks 2,288,663 -> 58,205,144.23 units (0001410368-25-001817), and back the other way
+    expect(splitText(58205144.23 / 2288663)).toBe('units restated ×25.43');
+    expect(splitText(7823400 / 58205144.23)).toBe('units restated ÷7.44');
   });
   it('percent and share of a whole', () => {
     expect(pct(5.76)).toBe('+5.8%');

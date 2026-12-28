@@ -67,6 +67,43 @@ On the server: `sudo vantage-run npm run doctor`; timers `vantage-nightly` (06:1
 `vantage-autodeploy` (5 min), `vantage-duckdns`. Units come from `setup.sh`, not from deploys; the live server also
 has `/etc/systemd/system/vantage-{nightly,monthly}.service.d/memory.conf` (5 GB cap, 3 GB heap; 2026-10-14).
 
+## Where things stand (2026-12-28, units restated: fixed on branch `fix-unit-restatement`)
+
+- **Asked:** "fix it": finding 1 of the audit below. Not merged or deployed yet; the published data is unchanged.
+- **Fix:** one rule, `splits.isUnitRestatement` (trap 63; tiers 3x, 10x, 50x), for the position legs, position histories,
+  Fund X-Ray's comparison and returns, and the sector index. 70 legs in 22 companies are restated, $4.29B of false
+  position and mark moves removed; no value held changes and all legs still sum. Explore's default two years: from marks
+  +$29.34B → +$32.28B, from positions +$32.49B → +$29.54B (F77). Nozomi leaves the Movers mark-down list.
+- **Also:** histories compare filing totals, not lots of one filing (2 false factors); Explore's drill says "units
+  restated", not "split 25.4:1". The sector index still ends a chain at a restatement; it moved only where it had chained
+  through one (health care up to 0.4%, medical devices' value-weighted line up to 4.1%).
+- **Takes effect** when position facts are rebuilt: the first nightly after the merge.
+- **Found, not fixed:** (a) Fund X-Ray's mark-implied returns read trillions realized where a filer writes the rest of a
+  holding as "1 unit" (trap 66; Partners Group Private Equity shows a multiple of about 11,400x); (b) Mesquite's x2.41
+  exchange (F52) still tops Movers' mark-downs, about 20 funds, most with a real write-down in the same filing.
+- **Next prompt:** "fix the fund returns bug (trap 66)", then findings 2 to 4 below.
+
+## Where things stand (2026-12-28, full project audit; no code changed)
+
+- **Asked:** a full check of data, live site, UI, refresh, features and security, with figures traced to EDGAR.
+- **Clean:** 171 filings (Anthropic's 126 funds plus a seeded sample) read with a separate parser: every row, date and
+  per-share mark equal; Anthropic $23,150,710,228.03 rebuilt to the cent. Market totals recomputed in own SQL equal the
+  live API at four dates. All 12,342 N-PORT filings in EDGAR's 2026 Q4 index are stored. 400 N-CSR costs (Kalshi,
+  Physical Intelligence, Vast Data) match. 536 tests, 71 web tests, lint, audits and the live smoke (17) pass.
+- **Found 1, units restated (trap 63 gap):** `detectSplit` misses unit changes of 5-50x (not a clean ratio) when the value
+  moves 1-50%, so they read as a purchase plus a markdown. Climeworks 2,288,663 → 58,205,144.23 sh, $65.6M → $72.9M
+  (0001752724-25-128920 → 0001410368-25-001817) reads +$1.60B positions, −$1.60B marks; also Impulse Dynamics
+  (0001752724-25-160183) and Nozomi (0001410368-26-021560). Explore's default window: about $2.9B moved from marks to
+  positions. `services/sectors.js` already has a 3x rule; the bridge does not use it. Values held are not affected.
+- **Found 2, acquired companies:** CVR, escrow and milestone rows count as private holdings labeled Common (about $104M,
+  22 companies; Celestial AI, Kartos, Tubulis).
+- **Found 3, disclosure:** about 2,280 unreviewed company-like names ($15.8B) are outside the Market total, and neither
+  Market nor About says so.
+- **Found 4, nightly "warn":** the doctor warns when the newest filing is over 4 days old (holidays: Dec 23 on Dec 28) and
+  when names pass the review threshold (4 now); both alert.
+- **Not checked:** the server itself, the SSH source rule, the e2e suite; the UI was checked on a local copy of the
+  deployed commit.
+
 ## Where things stand (2026-12-28, backlog cleared, dependency updates)
 
 - **Asked:** what is outstanding (data, git, pull requests); then merge the weekly review and clean up; then finish the
@@ -567,7 +604,8 @@ Everything known and not built (2026-10-14). Each item says why it waits.
 - Vehicle families still grouped (Five Arrows, HOF Capital SPVs, Parthenon Kairos, Greenbriar, EQT VIII, Disruptive
   Technology Solutions, FTAI SPVs, Beacon Re): now labeled fund or insurance, so low priority.
 - `issuerKeyOf` strips a trailing numeral (trap 58's root); a parser change re-keys every stored row.
-- `lib/analytics/splits.js` knows only fixed ratios (2–100): Nscale 60:1 and Mesquite ×2.41 read as position plus mark.
+- `lib/analytics/splits.js`: a share exchange across keys (Nscale 60:1), or under 3× units (Mesquite ×2.41, about 20 funds, most with
+  a real write-down in the same filing), still reads as position plus mark.
 - Fidelity's opaque per-fund vehicles (~$0.6B) stay unresolved.
 
 ### P8 (operations), remaining
