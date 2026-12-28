@@ -23,8 +23,20 @@ export function escapeHtml(v: unknown): string {
 
 const bad = (v: number | null | undefined): v is null | undefined => v == null || Number.isNaN(v);
 
-/** Full dollars and cents: per-share prices and exact values. */
-export const money = (v: number | null | undefined) => (bad(v) ? '—' : usd2.format(v));
+const usdSmall = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 20,
+  maximumSignificantDigits: 3,
+  roundingPriority: 'lessPrecision',
+});
+/**
+ * Full dollars and cents: per-share prices and exact values. A mark under 10 cents keeps
+ * three significant digits: a share filed at $0.0043 is not "$0.00" (503 positions, audit 2026-12-28).
+ */
+export const money = (v: number | null | undefined) =>
+  bad(v) ? '—' : v !== 0 && Math.abs(v) < 0.0995 ? usdSmall.format(v) : usd2.format(v);
 
 /** Compact dollars for totals: $1.32B, $45.4M, $820.1K. */
 export function moneyC(v: number | null | undefined): string {
@@ -53,7 +65,7 @@ export const isCleanSplit = (f: number) => SPLIT_RATIOS.some(k => Math.abs(f - k
 
 /** "split 3:1", or "units restated ×1,000" for a factor that is no split ratio. */
 export function splitText(f: number): string {
-  if (isCleanSplit(f)) return `split ${f}:1`;
+  if (isCleanSplit(f)) return f >= 1 ? `split ${f}:1` : `reverse split 1:${ratio2.format(1 / f)}`;
   return f >= 1 ? `units restated ×${ratio2.format(f)}` : `units restated ÷${ratio2.format(1 / f)}`;
 }
 

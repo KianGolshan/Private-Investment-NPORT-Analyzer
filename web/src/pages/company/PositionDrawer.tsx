@@ -102,9 +102,13 @@ export function PositionDrawer({
     {
       id: 'event',
       header: 'Filing',
-      // An unchanged filing whose mark moved reads "mark moved" (as the Changes ledger words it).
+      // An unchanged filing whose mark moved reads "mark moved", as the Changes ledger words it:
+      // over 0.005% (activity.js MARK_MOVE_PCT) after a split or restated units, which move no mark.
       value: l =>
-        l.event === 'unchanged' && l.prevPrice != null && l.price != null && Math.abs(l.price / l.prevPrice - 1) > 1e-6
+        l.event === 'unchanged' &&
+        l.prevPrice != null &&
+        l.price != null &&
+        Math.abs(l.price / (l.prevPrice / (l.split ?? 1)) - 1) > 5e-5
           ? 'mark moved'
           : l.label,
     },

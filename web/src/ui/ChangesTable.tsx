@@ -159,7 +159,7 @@ export function ChangesTable({
       value: e => e.positionEffect + e.otherEffect,
       render: e => (
         <span
-          class={tone(e.positionEffect)}
+          class={tone(e.positionEffect + e.otherEffect)}
           title={e.otherEffect ? `${moneyDelta(e.otherEffect)} from rows with no share count` : undefined}
         >
           {moneyDelta(e.positionEffect + e.otherEffect)}

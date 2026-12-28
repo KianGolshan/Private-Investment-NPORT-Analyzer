@@ -578,7 +578,11 @@ export type PivotMetric =
   | 'positionEffect'
   | 'markEffect';
 
-export type PivotCells = Record<PivotMetric, number[]> & { startValue: number };
+export type PivotCells = Record<PivotMetric, number[]> & {
+  startValue: number;
+  /** Class rows only: prior value of holdings the filer relabeled into (+) or out of (−) the class. */
+  relabeled?: number[];
+};
 
 export interface Pivot extends Envelope, ScopeEcho {
   rows: 'firm' | 'fund' | 'company' | 'class' | 'sector' | 'industry' | 'theme';
@@ -833,6 +837,9 @@ export interface FirmChanges extends Envelope {
   events: ChangeEvent[];
 }
 
+/** What a private holding is (lib/services/fund.js PRIVATE_KINDS). */
+export type PrivateKind = 'company' | 'fund' | 'clo' | 'insurance' | 'vehicle';
+
 /** One holding row in X-Ray's shape (lib/services/fund.js forDisplay). */
 export interface XrayHolding {
   name: string;
@@ -851,7 +858,7 @@ export interface XrayHolding {
   pctOfNetAssets: number | null;
   country: string | null;
   rowKey: string;
-  privateKind: 'company' | 'fund' | 'vehicle';
+  privateKind: PrivateKind;
   company: { id: number; name: string; tracked: boolean } | null;
   unreviewed: { key: string; name?: string } | null;
   labels: string[];
@@ -870,7 +877,7 @@ export interface Xray extends Envelope {
     publicHoldingsCount: number;
     privateHoldingsCount: number;
     privateValueUSD: number;
-    privateByKind: Record<'company' | 'fund' | 'vehicle', { label: string; rows: number; valueUSD: number }>;
+    privateByKind: Record<PrivateKind, { label: string; rows: number; valueUSD: number }>;
     totalValueUSD: number;
     /** null unless the filing reports positive net assets (never total value under this label) */
     privatePctOfNetAssets: number | null;

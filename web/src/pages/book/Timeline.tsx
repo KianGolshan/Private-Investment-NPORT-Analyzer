@@ -217,7 +217,8 @@ export function Timeline({ who, name }: { who: Who; name: string }) {
                   value: c => c.positionEffect,
                   num: true,
                   render: c => <span class={tone(c.positionEffect)}>{moneyDelta(c.positionEffect)}</span>,
-                  title: 'Every change in its funds’ filings since the first, at the prior mark',
+                  title:
+                    'Shares first reported, added, reduced or no longer reported since the data starts, at the prior mark; a holding in a fund’s first stored filing is not counted',
                 },
                 {
                   id: 'mark',

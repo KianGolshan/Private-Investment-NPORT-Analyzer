@@ -29,8 +29,20 @@ describe('format', () => {
     expect(price(63, 'NS')).toBe('$63.00/sh');
     expect(price(4115.38, 'OU')).toBe('$4,115.38/unit');
   });
+  it('a mark under 10 cents keeps its digits, never "$0.00" (audit 2026-12-28)', () => {
+    expect(price(0.0043, 'NS')).toBe('$0.0043/sh');
+    expect(price(0.00001, 'NS')).toBe('$0.00001/sh');
+    expect(price(0.034567, 'OU')).toBe('$0.0346/unit');
+    // neighbours: zero, a round nickel, the edge, and a dime
+    expect(price(0, 'NS')).toBe('$0.00/sh');
+    expect(price(0.05, 'NS')).toBe('$0.05/sh');
+    expect(price(0.0996, 'NS')).toBe('$0.10/sh');
+    expect(price(0.1, 'NS')).toBe('$0.10/sh');
+    expect(price(-0.002, 'OU')).toBe('-$0.002/unit');
+  });
   it('a split reads as a split, restated units never do (trap 63)', () => {
     expect(splitText(10)).toBe('split 10:1');
+    expect(splitText(0.1)).toBe('reverse split 1:10');
     // Climeworks 2,288,663 -> 58,205,144.23 units (0001410368-25-001817), and back the other way
     expect(splitText(58205144.23 / 2288663)).toBe('units restated ×25.43');
     expect(splitText(7823400 / 58205144.23)).toBe('units restated ÷7.44');
