@@ -11,7 +11,7 @@ import type {
   RoundPrice,
   TrendPoint,
 } from '../../api/types';
-import { longDate, money, moneyC, num } from '../../lib/format';
+import { longDate, money, moneyC, num, share } from '../../lib/format';
 import { useParam } from '../../scope/scope';
 import { Badge, Empty, ErrorBox, isNotFound, Kpi, Loading, TabPanel, Tabs, WatchButton } from '../../ui/bits';
 import NotFound from '../NotFound';
@@ -39,6 +39,9 @@ const Positions = lazy(() => import('./Positions'));
 const Changes = lazy(() => import('./Changes'));
 const Marks = lazy(() => import('./Marks'));
 const Filings = lazy(() => import('./Filings'));
+
+/** The class of payment rights (lib/services/classes.js RIGHTS). */
+const RIGHTS = 'CVR or escrow';
 
 interface Head extends Envelope {
   company?: CompanyT;
@@ -110,11 +113,19 @@ export default function Company() {
   const latestMarks = useMemo(
     () =>
       (classes.data?.classes ?? [])
+        .filter(c => c.instrument !== RIGHTS)
         .slice(0, 3)
         .map(c => ({ instrument: c.instrument, at: c.byMarkDate.find(b => b.median != null) }))
         .filter(x => x.at),
     [classes.data]
   );
+  // Payment rights left after a sale (CVR, milestone, escrow lines), as the filings title them.
+  const rights = useMemo(() => {
+    const all = classes.data?.classes ?? [];
+    const total = all.reduce((s, c) => s + c.value, 0);
+    const value = all.find(c => c.instrument === RIGHTS)?.value ?? 0;
+    return total > 0 && value / total >= 0.1 ? { value, total } : null;
+  }, [classes.data]);
   const firmCount = useMemo(() => {
     const ids = new Set<number>();
     for (const c of classes.data?.classes ?? []) for (const m of c.marks) for (const f of m.firms) ids.add(f.id);
@@ -193,6 +204,13 @@ export default function Company() {
               </button>
             </div>
           )}
+          {rights && !listed && (
+            <div class="notice warn">
+              {rights.value >= rights.total ? 'All' : `About ${share(rights.value / rights.total, 0)}`} of this value (
+              {moneyC(rights.value)}) is rights to later payments, not shares: funds title these lines CVR, milestone or
+              escrow. They are listed as the class “{RIGHTS}”.
+            </div>
+          )}
           {h.stats && (
             <div class="kpis strip-sm">
               <Kpi
@@ -210,7 +228,10 @@ export default function Company() {
                 value={firmCount ? num(firmCount) : '—'}
                 sub={
                   <>
-                    by each fund’s adviser (<Term id="ncen" />)
+                    by each fund’s adviser{' '}
+                    <span style={{ whiteSpace: 'nowrap' }}>
+                      (<Term id="ncen" />)
+                    </span>
                   </>
                 }
               />

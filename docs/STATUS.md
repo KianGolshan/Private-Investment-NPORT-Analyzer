@@ -67,9 +67,27 @@ On the server: `sudo vantage-run npm run doctor`; timers `vantage-nightly` (06:1
 `vantage-autodeploy` (5 min), `vantage-duckdns`. Units come from `setup.sh`, not from deploys; the live server also
 has `/etc/systemd/system/vantage-{nightly,monthly}.service.d/memory.conf` (5 GB cap, 3 GB heap; 2026-10-14).
 
-## Where things stand (2026-12-28, units restated: fixed on branch `fix-unit-restatement`)
+## Where things stand (2026-12-28, audit findings 2 to 4 and trap 66: branch `fix-audit-findings`)
 
-- **Asked:** "fix it": finding 1 of the audit below. Not merged or deployed yet; the published data is unchanged.
+- **Asked:** "start the next fixes" after PR #68 merged. Built and tested; not merged yet.
+- **Fund returns (trap 66, F78):** a unit count refiled on a new basis books only its change in value. 35 funds change,
+  every one with such a holding; Partners Group Private Equity 11,400x → 1.16x. Under $1,000 of proxy cost: no multiple.
+- **Payment rights (trap 75, F79):** CVR, milestone and escrow lines are their own class, "CVR or escrow", and the company
+  page says how much of the value they are. 1,294 legs relabeled; every value and the total unchanged on a scratch rebuild.
+- **Disclosure:** Market and About state the unreviewed names that no total counts (2,279 names, $15.84B; `/api/stats`).
+- **Nightly alerts:** freshness counts EDGAR business days (`lib/warehouse/edgar-days.js`), and names waiting for review no
+  longer page (`doctorStep`).
+- **Takes effect:** class labels in position facts at the first nightly after the merge; the rest at deploy.
+- **Tests:** 552 offline tests before the last small edits (548 pass, 4 skipped, 0 fail), touched files rerun after; web 72 of 72; lint, Prettier, build clean. Not run: e2e, LIVE, refresh.
+- **Open:** (a) Mesquite's x2.41 exchange (F52) still tops Movers' mark-downs; it needs a cross-fund rule. (b) GTT
+  Communications and José Andrés Group share BlackRock id BYDQ4A5J1 with the same prices: maybe one security under two
+  names. (c) Summary cards push the tables down on phones. (d) A few funds still show large multiples from stakes first
+  carried at a token price (CCF Holdings, MNSN Holdings): as filed.
+- **Next prompt:** "fix Mesquite and check the shared GTT id".
+
+## Where things stand (2026-12-28, units restated: PR #68, merged)
+
+- **Asked:** "fix it": finding 1 of the audit below. Merged 2026-12-28.
 - **Fix:** one rule, `splits.isUnitRestatement` (trap 63; tiers 3x, 10x, 50x), for the position legs, position histories,
   Fund X-Ray's comparison and returns, and the sector index. 70 legs in 22 companies are restated, $4.29B of false
   position and mark moves removed; no value held changes and all legs still sum. Explore's default two years: from marks
@@ -81,7 +99,6 @@ has `/etc/systemd/system/vantage-{nightly,monthly}.service.d/memory.conf` (5 GB 
 - **Found, not fixed:** (a) Fund X-Ray's mark-implied returns read trillions realized where a filer writes the rest of a
   holding as "1 unit" (trap 66; Partners Group Private Equity shows a multiple of about 11,400x); (b) Mesquite's x2.41
   exchange (F52) still tops Movers' mark-downs, about 20 funds, most with a real write-down in the same filing.
-- **Next prompt:** "fix the fund returns bug (trap 66)", then findings 2 to 4 below.
 
 ## Where things stand (2026-12-28, full project audit; no code changed)
 

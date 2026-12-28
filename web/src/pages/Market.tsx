@@ -2,7 +2,7 @@ import { BASIS, BasisNote } from '../ui/Basis';
 import { lazy } from 'preact-iso';
 import { useCallback } from 'preact/hooks';
 import { qs, useApi } from '../api/client';
-import type { Freshness, TopCompanies } from '../api/types';
+import type { Envelope, Freshness, TopCompanies } from '../api/types';
 import { companyPath, longDate, moneyC, num } from '../lib/format';
 import { ScopeBar } from '../scope/ScopeBar';
 import { useParam, useScope } from '../scope/scope';
@@ -14,6 +14,7 @@ import { DataTable, type Column } from '../ui/DataTable';
 import type { ChartTheme } from '../ui/theme';
 import { baseOption } from '../ui/theme';
 import { usePageTitle } from '../lib/title';
+import type { WarehouseStats } from './About';
 import { Term } from '../ui/Term';
 import { industryColumn, SectorFilter, useSectorFilter } from '../ui/SectorFilter';
 
@@ -25,6 +26,7 @@ function Top() {
   const cat = useCategoryFilter();
   const known = useKnown(scope.asof);
   const group = useSectorFilter();
+  const unreviewed = useApi<Envelope & { stats: WarehouseStats }>('/api/stats').data?.stats.unreviewed;
   const top = useApi<TopCompanies>(
     `/api/market/top${qs({ date: scope.asof, limit: 300, category: cat.category, known: known.on, ...group.params })}`
   );
@@ -146,6 +148,12 @@ function Top() {
               }
             />
           </div>
+          {unreviewed && unreviewed.names > 0 && !scope.asof && (
+            <p class="muted small" style={{ margin: 0 }}>
+              Not counted: {num(unreviewed.names)} other company-like names worth {moneyC(unreviewed.value)} that have
+              not been reviewed yet. Some are not private companies. Search finds them by name.
+            </p>
+          )}
           <div class="grid-2">
             <Card title="Top 15 by value">
               {d.results.length ? (

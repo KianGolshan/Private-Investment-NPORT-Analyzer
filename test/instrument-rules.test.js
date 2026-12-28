@@ -135,3 +135,32 @@ test('trap 47: common and preferred under one title are two instruments', () => 
   const balances = nuveen.series.map(s => s.points[s.points.length - 1].balance).sort((a, b) => a - b);
   assert.deepStrictEqual(balances.slice(-2), [8918, 9363]);
 });
+
+test('classOfRow: payment rights by the filer’s own words are never a share class (trap 75)', () => {
+  const { classOfRow, RIGHTS } = require('../lib/services/classes');
+  const at = (title, instrumentLabel = 'Common') => classOfRow({ title, instrumentLabel, issuerName: title });
+  for (const t of [
+    'CELESTIAL AI INC CVR (MILESTONE 1) 02/03/2029 PP',
+    'CELESTIAL AI INC HOLDBACK ADJUSTMENT ESCROW LINE PP',
+    'KARTOS MILESTONE PLACEHOLDER',
+    'PARAGON BIOSCIENCES EMALEX CAPITAL INC MILESTONE 1 06/10/2028 PP',
+    'SKYHAWK THERAPEUTICS INC CVR 7/22/28',
+    'EP ENERGY CORP ESCROW',
+    'NMG PARENT LLC (ESCROW) (NOT LISTED OR TRADING)',
+    'Alpha Natural Resources, Inc., Escrow Account',
+    'Walter Energy, Inc., Litigation Trust, Contingent Distribution',
+  ])
+    assert.equal(at(t), RIGHTS, t);
+  // securities that only have the word in their name
+  for (const [t, label, want] of [
+    ['FERRELLGAS ESCROW LLC 3/30/31 Equity Preferred', 'Preferred', 'Preferred'],
+    ['CELONIS ESCROW STOCK PP', 'Common', 'Common'],
+    ['SAMBATV COMMON SHARES IN ESCROW', 'Common', 'Common'],
+    ['ESCROW SHARES', 'Common', 'Common'],
+    ['CHINOS INTERMEDIATE EQUITY ESCROW', 'Common', 'Common'],
+    ['MILESTONE SCIENTIFIC INC', 'Common', 'Common'],
+    ['SELECTA GROUP BV CLASS D EARN OUT WTS', 'Warrant', 'Warrant'],
+    [null, 'Common', 'Common'],
+  ])
+    assert.equal(at(t, label), want, String(t));
+});
