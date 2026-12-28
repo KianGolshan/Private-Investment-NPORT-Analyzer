@@ -16,6 +16,7 @@ import {
   moneyDelta,
   num,
   tone,
+  splitText,
 } from '../lib/format';
 import { FirmPicker } from '../scope/FirmPicker';
 import { ScopeBar } from '../scope/ScopeBar';
@@ -463,7 +464,7 @@ function legLine(l: DrillEvent['legs'][number]): string {
   const unit = l.perShare ? '/sh' : '/unit';
   const sh =
     l.prevBalance != null && l.balance != null && l.prevBalance !== l.balance
-      ? `${num(l.prevBalance)} → ${num(l.balance)}${l.split ? ` (split ${l.split}:1)` : ''}`
+      ? `${num(l.prevBalance)} → ${num(l.balance)}${l.split ? ` (${splitText(l.split)})` : ''}`
       : l.balance != null
         ? num(l.balance)
         : 'no share count';

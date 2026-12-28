@@ -163,6 +163,30 @@ test('mark index: a mark up from a placeholder or a unit restatement ends a chai
     price: 11.09046453587954,
   });
   assert.equal(sectors.continues(climeworks, '2023-12-31'), false);
+  // and with the factor the position legs store for it (trap 63): the chain still ends
+  assert.equal(sectors.continues({ ...climeworks, split: 7823400 / 58205144.23 }, '2023-12-31'), false);
+  // Impulse Dynamics x19.06 at x0.81 (0001752724-25-160183) ends too; it never reads as a 96% fall
+  const impulse = leg({
+    prev: '2025-01-31',
+    date: '2025-04-30',
+    balance: 534288037,
+    prev_balance: 28027798,
+    split: 534288037 / 28027798,
+    prev_price: 1.34,
+    price: 0.057,
+  });
+  assert.equal(sectors.continues(impulse, '2025-01-31'), false);
+  // a clean 10:1 split (Perplexity) continues
+  const split = leg({
+    prev: '2025-12-31',
+    date: '2026-03-31',
+    balance: 60810,
+    prev_balance: 6081,
+    split: 10,
+    prev_price: 695.4438,
+    price: 69.5444,
+  });
+  assert.equal(sectors.continues(split, '2025-12-31'), true);
   // Intarcia, 0001752724-20-240890: $4.89 to $0.00001, a real write-down
   const intarcia = leg({
     prev: '2020-06-30',

@@ -13,7 +13,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { detectSplit } = require('../lib/analytics/splits');
+const { detectSplit, isUnitRestatement } = require('../lib/analytics/splits');
 const {
   extractAllHoldings,
   buildFundXRayComparison,
@@ -204,6 +204,95 @@ test('activity: a units restatement is neither a position nor a mark change (Fer
   assert.equal(l.priceChangePct, 0);
 });
 
+test('detectSplit: units restated 3x or more near the same value (trap 63, audit 2026-12-28)', () => {
+  const at = (shares, value) => ({ shares, pricePerShare: value / shares });
+  const opts = { remark: true };
+  // [label, prior shares, value, current shares, value]: raw EDGAR primary_doc.xml rows
+  const real = [
+    // Partners Group Private Equity, 0001752724-25-128920 -> 0001410368-25-001817
+    ['Climeworks preferred', 2288663, 65623142.3, 58205144.23, 72907253.66],
+    // Alger Funds, 0001752724-25-069243 -> 0001752724-25-160183
+    ['Impulse Dynamics', 28027798, 37557249.32, 534288037, 30454418.11],
+    // Partners Group Growth, 0001410368-25-032776 -> 0001410368-26-021560
+    ['Nozomi Networks', 789495, 8775543.25, 7022555.67, 8777049.91],
+    // BlackRock Funds, 0001752724-21-155787 -> 0001752724-21-226896
+    ['Unqork Series C', 7600, 8323368, 304000, 8974080],
+    // Litman Gregory, 0001752724-22-042150 -> 0001752724-22-126626
+    ['Riverbed convertible preferred', 145551, 104068.97, 4852, 48520],
+  ];
+  for (const [label, ps, pv, cs, cv] of real) {
+    assert.equal(detectSplit(at(ps, pv), at(cs, cv), opts), cs / ps, label);
+    // the same change read backwards is the same restatement
+    assert.equal(detectSplit(at(cs, cv), at(ps, pv), opts), ps / cs, `${label}, reversed`);
+    // a class moving between keys keeps the stricter rules
+    assert.equal(detectSplit(at(ps, pv), at(cs, cv)), null, `${label}, strict`);
+  }
+});
+
+test('detectSplit: a real trade beside a re-mark is not a unit restatement', () => {
+  const at = (shares, value) => ({ shares, pricePerShare: value / shares });
+  const opts = { remark: true };
+  // Growth Fund of America, Groq Series D-3, 0001193125-26-182055 -> 0001193125-26-323081:
+  // 6.7x fewer shares at half the value stays reduced + mark
+  assert.equal(detectSplit(at(583022, 51288445.34), at(87029, 25266259.28), opts), null);
+  // under 3x a flat value stays added + mark (Mesquite, F52)
+  assert.equal(detectSplit(at(1000, 43895191), at(2411, 43895191 * 1.0066), opts), null);
+  // more shares at an unchanged price multiply the value: purchases at any size
+  for (const k of [3.3, 7.7, 11, 19.06, 70]) {
+    assert.equal(detectSplit(at(1000, 1e6), at(1000 * k, 1e6 * k), opts), null, `bought x${k}`);
+    assert.equal(detectSplit(at(1000 * k, 1e6 * k), at(1000, 1e6), opts), null, `sold /${k}`);
+  }
+});
+
+test('isUnitRestatement: each tier at its edges, both ways, and refuses inputs that are no ratio', () => {
+  for (const [units, lo, hi] of [
+    [3, 0.8, 1.25],
+    [9.99, 0.8, 1.25],
+    [10, 0.4, 2.5],
+    [49.9, 0.4, 2.5],
+    [50, 0.25, 4],
+  ])
+    for (const u of [units, 1 / units]) {
+      if (u !== 1 / 3 || 1 / u >= 3) {
+        assert.equal(isUnitRestatement(u, lo), true, `${u} at ${lo}`);
+        assert.equal(isUnitRestatement(u, hi), true, `${u} at ${hi}`);
+      }
+      assert.equal(isUnitRestatement(u, lo * 0.99), false, `${u} under ${lo}`);
+      assert.equal(isUnitRestatement(u, hi * 1.01), false, `${u} over ${hi}`);
+    }
+  assert.equal(isUnitRestatement(2.99, 1), false);
+  assert.equal(isUnitRestatement(1, 1), false);
+  for (const bad of [0, -5, NaN, null, undefined]) {
+    assert.equal(isUnitRestatement(bad, 1), false);
+    assert.equal(isUnitRestatement(5, bad), false);
+  }
+});
+
+test('activity: Climeworks restated in other units is unchanged shares and a $7.3M mark move, not +$1.6B and -$1.6B', () => {
+  const { diffPosition } = require('../lib/analytics/activity');
+  const row = (row_key, balance, value_usd) => ({
+    row_key,
+    issuer_name: 'CLIMEWORKS AG',
+    title: 'CLIMEWORKS AG',
+    other_id: '944NGD905',
+    cusip: null,
+    asset_cat: 'EP',
+    balance,
+    unit: 'NS',
+    value_usd,
+    instrument_type: 'equity',
+    via_spv: 0,
+    counts: true,
+  });
+  const ev = diffPosition([row('a', 2288663, 65623142.3)], [row('b', 58205144.23, 72907253.66)]);
+  assert.equal(ev.type, 'unchanged');
+  const [l] = ev.instruments;
+  assert.equal(l.change, 'unchanged');
+  assert.ok(Math.abs(l.positionEffect) < 0.01, String(l.positionEffect));
+  assert.ok(Math.abs(l.markEffect - 7284111.36) < 0.01, String(l.markEffect));
+  assert.ok(Math.abs(l.priceChangePct - 11.1) < 0.01, String(l.priceChangePct));
+});
+
 test('detectSplit: refuses missing or non-positive inputs', () => {
   assert.equal(detectSplit(null, { shares: 1, pricePerShare: 1 }), null);
   assert.equal(detectSplit({ shares: 0, pricePerShare: 10 }, { shares: 5, pricePerShare: 2 }), null);
@@ -251,6 +340,31 @@ test('returns: real DXYZ SpaceX I LLC history — the 5-for-1 split adds no capi
   assert.equal(p.events[0].ratio, 5);
   assert.ok(close(p.lots[0].shares, 675675, 1e-6), 'lot units restated onto the post-split basis');
   assert.ok(summary.moic > 2.1 && summary.moic < 2.13);
+});
+
+test('comparison and returns: units restated near the same value add no capital, when the filer id says it is one security', () => {
+  // Climeworks preferred, Partners Group Private Equity, 0001752724-25-128920 -> 0001410368-25-001817
+  const hold = (shares, mv, filerId) => ({ ...pos({ shares, pps: mv / shares, mv }), filerId });
+  const before = id => xray([hold(2288663, 65623142.3, id)], '2025-03-31');
+  const after = id => xray([hold(58205144.23, 72907253.66, id)], '2025-06-30');
+  const p = buildFundXRayComparison(after('944NGD905'), before('944NGD905')).positions[0];
+  assert.equal(p.splitRatio, 58205144.23 / 2288663);
+  assert.ok(close(p.priceEffectUSD, 7284111.36, 1), String(p.priceEffectUSD));
+  assert.ok(close(p.shareEffectUSD, 0, 1), String(p.shareEffectUSD));
+  const { positions } = buildPositionReturns([
+    { reportDate: '2025-03-31', xray: before('944NGD905') },
+    { reportDate: '2025-06-30', xray: after('944NGD905') },
+  ]);
+  assert.ok(close(positions[0].invested, 65623142.3, 1), `invested ${positions[0].invested}`);
+  assert.deepEqual(
+    positions[0].events.map(e => e.type),
+    ['split']
+  );
+  // paired by name alone, without an id or a CUSIP to say so, it keeps the stricter rules
+  const strip = x => ({ ...x, privateHoldings: x.privateHoldings.map(h => ({ ...h, filerId: null, cusip: null })) });
+  const named = buildFundXRayComparison(strip(after(null)), strip(before(null))).positions[0];
+  assert.equal(named.status, 'held');
+  assert.equal(named.splitRatio, null);
 });
 
 // ── dummy CUSIPs & N/A names (real T. Rowe Price Global Stock Fund rows) ────

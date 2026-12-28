@@ -362,3 +362,65 @@ test('trap 57: a row filed below $0 counts as $0 and reads "reported below $0 (c
     [['reported below $0 (counted as $0)', -82065.81]]
   );
 });
+
+test('instrumentHistory: every position history carries the factor its stored position leg has', () => {
+  // two readers of one rule (activity.leg, asof.instrumentSeries): company pages must not disagree with the bridge
+  const { goldenWarehouse } = require('./helpers/warehouseApp');
+  const { db: g } = goldenWarehouse();
+  const legs = g
+    .prepare(
+      `SELECT * FROM position_facts WHERE rekeyed_from IS NULL AND merged_keys IS NULL
+       AND prev_balance > 0 AND balance > 0 AND prev_value > 0 AND value > 0`
+    )
+    .all();
+  assert.ok(
+    legs.some(l => l.split != null),
+    'the fixture has splits'
+  );
+  const seen = new Map();
+  for (const l of legs) {
+    const k = `${l.company_id}|${l.fund_key}`;
+    if (!seen.has(k)) seen.set(k, instrumentHistory(g, { companyId: l.company_id, fundKey: l.fund_key }));
+    const p = seen
+      .get(k)
+      .find(s => s.instrumentKey === l.instrument_key)
+      ?.points.find(x => x.accession === l.accession);
+    assert.ok(p, `${k} ${l.instrument_key} ${l.accession}`);
+    if (l.split == null) assert.equal(p.split, null, `${k} ${l.instrument_key} ${l.accession}`);
+    else assert.ok(Math.abs(p.split / l.split - 1) < 1e-9, `${k} ${l.instrument_key} ${l.accession}`);
+  }
+});
+
+test('instrumentSeries: two lots of one filing are never compared with each other', () => {
+  const { instrumentSeries } = require('../lib/analytics/asof');
+  // NMG Parent, S000000140, 0001082744-23-000152 (2023-04-28): 203.0029 and 37 sh, $32,100.39 each. Lot against
+  // lot read as units restated /5.49; the filing's total against the prior filing's 37 sh is a purchase.
+  const row = (accession, report_date, row_key, balance, value_usd) => ({
+    accession,
+    report_date,
+    row_key,
+    balance,
+    value_usd,
+    issuer_name: 'NMG Parent LLC',
+    title: 'NMG Parent LLC',
+    cusip: '62929P102',
+    asset_cat: 'EC',
+    unit: 'NS',
+    instrument_type: 'equity',
+    via_spv: 0,
+  });
+  const series = instrumentSeries([
+    row('0000899635-23-000061', '2023-01-31', '1', 37, 5611.79),
+    row('0001082744-23-000152', '2023-04-28', '1', 203.0029, 32100.39),
+    row('0001082744-23-000152', '2023-04-28', '2', 37, 32100.39),
+  ]);
+  assert.equal(series.length, 1);
+  assert.deepEqual(
+    series[0].points.map(p => [p.split, p.splitFactor]),
+    [
+      [null, 1],
+      [null, 1],
+      [null, 1],
+    ]
+  );
+});
