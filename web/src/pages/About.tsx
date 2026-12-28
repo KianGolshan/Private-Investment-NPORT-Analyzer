@@ -1,6 +1,6 @@
 import { useApi } from '../api/client';
 import type { Envelope } from '../api/types';
-import { longDate, num } from '../lib/format';
+import { longDate, moneyC, num } from '../lib/format';
 import { PAGE_TITLES, usePageTitle } from '../lib/title';
 import { GLOSSARY, type TermId } from '../lib/glossary';
 import { AUTHOR } from '../lib/author';
@@ -13,6 +13,8 @@ export interface WarehouseStats {
   /** Operating companies; the fund interests, CLOs and insurance vehicles are in privateByCategory. */
   privateCompanies: number;
   privateByCategory?: Partial<Record<'company' | 'fund' | 'clo' | 'insurance', number>>;
+  /** Company-like names not yet reviewed: in no total. */
+  unreviewed?: { names: number; value: number };
   trackedCompanies: number;
   firms: number;
   newestReportDate: string | null;
@@ -134,6 +136,13 @@ export default function About() {
               fair-value Level 3: funds label real private holdings Level 1 or 2 too. After a company lists, its rows
               are not counted as private holdings. Funds also report stakes in private-equity funds, CLOs and
               reinsurance vehicles; these are labeled as such and listed apart from operating companies.
+              {s?.unreviewed && s.unreviewed.names > 0 && (
+                <>
+                  {' '}
+                  Totals leave out {num(s.unreviewed.names)} company-like names worth {moneyC(s.unreviewed.value)} that
+                  have not been reviewed yet; some are not private companies.
+                </>
+              )}
             </li>
             <li>
               <strong>Marks</strong> are the fair values funds report. A per-share mark is the reported value divided by

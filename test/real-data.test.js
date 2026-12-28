@@ -367,6 +367,72 @@ test('comparison and returns: units restated near the same value add no capital,
   assert.equal(named.splitRatio, null);
 });
 
+test('returns: a holding refiled as "1" unit books its change in value, never units at the new price (trap 66)', () => {
+  // Birch Hill Equity Partners IV, Partners Group Private Equity, 0001752724-25-128920 -> 0001410368-25-001817
+  const hold = (shares, mv) => pos({ shares, pps: mv / shares, mv });
+  const run = rows =>
+    buildPositionReturns(rows.map(([d, sh, mv]) => ({ reportDate: d, xray: xray([hold(sh, mv)], d) })));
+  const r = run([
+    ['2025-03-31', 510202.36, 949275.05],
+    ['2025-06-30', 1, 172019.85],
+  ]);
+  const p = r.positions[0];
+  assert.ok(close(p.realized, 949275.05 - 172019.85, 0.01), `realized ${p.realized}`); // was $87.8 billion
+  assert.ok(close(p.moic, 1, 1e-9), `moic ${p.moic}`);
+  assert.deepEqual(
+    p.events.map(e => e.type),
+    ['unit_basis_change']
+  );
+  assert.ok(close(r.summary.partialSales, p.realized, 0.01), 'the summary adds up');
+  assert.ok(close(p.costBasis, 172019.85, 0.01), 'cost left in proportion to the value left');
+  // the value can rise on the new basis: that is money in, with nothing realized
+  const up = run([
+    ['2025-06-30', 2205000, 285528],
+    ['2025-09-30', 306125, 2205000],
+  ]).positions[0];
+  assert.equal(up.realized, 0);
+  assert.ok(close(up.invested, 2205000, 0.01));
+  // and back the other way, one unit into many
+  const back = run([
+    ['2025-06-30', 1, 172019.85],
+    ['2025-09-30', 45670, 160000],
+  ]).positions[0];
+  assert.ok(close(back.invested, 172019.85, 0.01) && close(back.realized, 12019.85, 0.01));
+
+  // the comparison cannot split such a change into marks and positions
+  const cmp = buildFundXRayComparison(
+    xray([hold(1, 172019.85)], '2025-06-30'),
+    xray([hold(510202.36, 949275.05)], '2025-03-31')
+  );
+  assert.equal(cmp.positions[0].priceEffectUSD, null);
+  assert.equal(cmp.positions[0].shareEffectUSD, null);
+  assert.ok(close(cmp.totals.valueChangeOther.amount, 172019.85 - 949275.05, 0.01));
+});
+
+test('returns: an ordinary reduction at a much higher mark is still priced at that mark', () => {
+  // Growth Fund of America, Groq Series D-3, 0001193125-26-182055 -> 0001193125-26-323081 (6.7x fewer, $87.97 -> $290.32)
+  const at = (d, shares, mv) => ({ reportDate: d, xray: xray([pos({ shares, pps: mv / shares, mv })], d) });
+  const [p] = buildPositionReturns([
+    at('2026-02-28', 583022, 51288445.34),
+    at('2026-05-31', 87029, 25266259.28),
+  ]).positions;
+  assert.deepEqual(
+    p.events.map(e => e.type),
+    ['partial_realization']
+  );
+  assert.ok(close(p.realized, (583022 - 87029) * (25266259.28 / 87029), 1));
+  // a full-size mark move without a unit move is a mark move, whatever its size
+  const [q] = buildPositionReturns([at('2026-02-28', 1000, 1000), at('2026-05-31', 1000, 50000)]).positions;
+  assert.equal(q.realized, 0);
+  assert.equal(q.moic, 50);
+});
+
+test('returns: a fund with under $1,000 "invested" has no multiple; at $1,000 it has one', () => {
+  const at = (d, mv) => ({ reportDate: d, xray: xray([pos({ shares: 100, pps: mv / 100, mv })], d) });
+  assert.equal(buildPositionReturns([at('2026-02-28', 999), at('2026-05-31', 5000)]).summary.moic, null);
+  assert.equal(buildPositionReturns([at('2026-02-28', 1000), at('2026-05-31', 5000)]).summary.moic, 5);
+});
+
 // ── dummy CUSIPs & N/A names (real T. Rowe Price Global Stock Fund rows) ────
 
 test('comparison: unrelated holdings sharing dummy CUSIP "000000000" are not paired with each other (T. Rowe Price Global Stock, 2024-10-31 → 2025-01-31)', () => {

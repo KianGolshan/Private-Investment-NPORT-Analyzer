@@ -9,7 +9,7 @@ const { defaultWarehousePath } = require('../lib/warehouse/db');
 const { nightly, runRefresh, runOffsite } = require('../lib/warehouse/nightly');
 const { backup, backupDir } = require('../lib/warehouse/backup');
 const { runSmoke } = require('./smoke');
-const { doctor } = require('../lib/warehouse/doctor');
+const { doctor, doctorStep } = require('../lib/warehouse/doctor');
 const { runWatch } = require('./watch');
 
 async function main() {
@@ -45,14 +45,7 @@ async function main() {
           w.file,
       };
     },
-    doctor: async () => {
-      const d = doctor(dbPath);
-      const bad = d.checks.filter(c => c.status !== 'ok');
-      return {
-        status: d.ok ? (bad.length ? 'warn' : 'ok') : 'fail',
-        detail: bad.length ? bad.map(c => `${c.name} ${c.status}: ${c.detail}`).join('; ') : 'all checks ok',
-      };
-    },
+    doctor: async () => doctorStep(doctor(dbPath)),
     // the public site against GOLDEN-NUMBERS (P9): VANTAGE_SMOKE_URL (the
     // server's own proxy, so no bot check at the CDN gets in the way), else
     // VANTAGE_PUBLIC_URL; skipped when neither is set

@@ -105,7 +105,7 @@ export default function Status() {
             <tbody>
               <tr>
                 <th scope="row">Bulk data sets</th>
-                <td>2019Q4 through {f.latestBulkQuarter ?? '—'}, then a nightly EDGAR catch-up</td>
+                <td>2019Q4 through {f.latestBulkQuarter?.toUpperCase() ?? '—'}, then a nightly EDGAR catch-up</td>
               </tr>
               {stats && (
                 <>

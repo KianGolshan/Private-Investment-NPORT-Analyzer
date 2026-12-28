@@ -614,3 +614,35 @@ test('watch report: new listing evidence, review-queue names, identity links and
     current.close();
   }
 });
+
+test('openDaysSince: EDGAR business days, not calendar days (holidays and weekends are no gap)', () => {
+  const { openDaysSince, federalHolidays } = require('../lib/warehouse/edgar-days');
+  const at = d => Date.parse(`${d}T11:00:00Z`);
+  assert.equal(openDaysSince('2026-12-23', at('2026-12-28')), 1, 'Christmas 2026: only the 24th');
+  assert.equal(openDaysSince('2026-12-18', at('2026-12-21')), 0, 'a weekend');
+  assert.equal(openDaysSince('2026-12-14', at('2026-12-19')), 4, 'a real gap in an ordinary week');
+  assert.equal(openDaysSince('2026-12-28', at('2026-12-28')), 0, 'the same day');
+  assert.equal(openDaysSince('2027-01-05', at('2026-12-28')), 0, 'a date ahead');
+  const h = federalHolidays(2026);
+  for (const d of ['2026-01-19', '2026-05-25', '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25'])
+    assert.ok(h.has(d), d);
+  assert.equal(h.has('2026-07-04'), false, 'a Saturday holiday is observed on Friday');
+  assert.ok(federalHolidays(2027).has('2027-12-31'), 'New Year 2028 is observed on December 31');
+});
+
+test('doctorStep: names waiting for review never page; anything else not ok does', () => {
+  const { doctor, doctorStep } = require('../lib/warehouse/doctor');
+  const c = (name, status, more) => ({ name, status, detail: 'x', ...more });
+  const review = c('unresolved', 'warn', { alert: false });
+  const step = (...checks) => doctorStep({ ok: !checks.some(x => x.status === 'fail'), checks });
+  assert.deepEqual([step(c('rows', 'ok')).status, step(c('rows', 'ok')).alert], ['ok', false]);
+  assert.deepEqual([step(review).status, step(review).alert], ['warn', false]);
+  assert.equal(step(review, c('newest filing', 'warn')).alert, true, 'a real warning beside it still pages');
+  assert.equal(step(review, c('last job', 'fail')).status, 'fail');
+  assert.equal(step(review, c('last job', 'fail')).alert, true);
+  // the real check carries the mark, whether or not it is over the threshold
+  const { dbPath } = tmpWarehouse();
+  const real = doctor(dbPath, { tmp: tmpDir('doctor-step'), processes: () => [], freeBytes: () => 100 * 1024 ** 3 });
+  assert.equal(real.checks.find(x => x.name === 'unresolved').alert, false);
+  assert.ok(real.checks.filter(x => x.name !== 'unresolved').every(x => x.alert === undefined));
+});

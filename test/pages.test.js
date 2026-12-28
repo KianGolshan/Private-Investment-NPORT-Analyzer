@@ -143,6 +143,17 @@ test('/api/stats: counts from the tables; the router gives sitemap entries and p
   const router = warehouseRouter(() => db);
   const app = express().use('/api', router);
   const r = (await request(app).get('/api/stats').expect(200)).body.stats;
+  // the names no total counts, said beside the total (audit 2026-12-28)
+  assert.deepEqual(
+    r.unreviewed,
+    db
+      .prepare(
+        `SELECT COUNT(*) names, COALESCE(SUM(current_value_usd), 0) value,
+           COALESCE(SUM(current_value_usd >= 50e6 AND current_funds >= 2), 0) overThreshold
+         FROM unreviewed_entities WHERE active = 1 AND category IN ('company','linked') AND current_value_usd > 0`
+      )
+      .get()
+  );
   assert.equal(r.filings, db.prepare('SELECT COUNT(*) n FROM filings').get().n);
   // operating companies; fund interests, CLOs and insurance vehicles are counted apart (review F-03)
   const byCat = Object.fromEntries(

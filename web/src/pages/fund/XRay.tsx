@@ -513,6 +513,8 @@ export function Returns({ fund, name }: Props) {
           ? `${e.ratio! >= 1 ? `${e.ratio}-for-1` : `1-for-${Math.round(1 / e.ratio!)}`} split ${e.date}`
           : `${splitText(e.ratio!)} ${e.date}`
       );
+    if (p.events.some(e => e.type === 'unit_basis_change'))
+      n.push('share count filed on a new basis: counted at its change in value');
     if (p.status === 'exited') n.push(`no longer reported after ${p.lastDate}`);
     return n.join('; ') || '—';
   };

@@ -697,6 +697,23 @@ function pairSplit(prior, current) {
   return detectSplit(prior, current, { remark });
 }
 
+// Whether a matched pair's share counts are on two bases (trap 66): the filer sold
+// most of a holding and filed the rest as "1" unit, or turned a dollar cost into
+// units. Partners Group's Birch Hill Equity Partners IV went from 510,202.36 units
+// ($949,275.05) to 1 unit ($172,019.85, 0001410368-25-001817). Units and price then
+// say nothing about how much was sold: priced at the new mark, the units that left
+// were worth $87.8B. Units move 3x or more one way and the per-unit price 10x or
+// more the other. Across every stored reduction (2026-12-28) real ones with a unit
+// move reach 4.6x; the next is 52x.
+const BASIS_UNITS = 3;
+const BASIS_PRICE = 10;
+function unitBasisChanged(prior, current) {
+  const units = current?.shares / prior?.shares;
+  const price = current?.pricePerShare / prior?.pricePerShare;
+  if (!(units > 0 && price > 0 && Number.isFinite(units) && Number.isFinite(price))) return false;
+  return (units <= 1 / BASIS_UNITS && price >= BASIS_PRICE) || (units >= BASIS_UNITS && price <= 1 / BASIS_PRICE);
+}
+
 // Like deltaBlock, but the prior value is restated onto the current basis
 // (prior × factor) before differencing — used across a stock split.
 function splitAdjustedBlock(current, prior, factor) {
@@ -748,8 +765,10 @@ function buildFundXRayComparison(current, prior) {
     //                \____________ priceEffect ____________/ \_______ shareEffect ________/
     let priceEffectUSD = null;
     let shareEffectUSD = null;
+    // units on two bases cannot be split into shares and price: the change stays "other"
     if (
       status === 'held' &&
+      (splitRatio || !unitBasisChanged(p, c)) &&
       shares.current != null &&
       shares.prior != null &&
       pricePerShare.current != null &&
@@ -889,6 +908,8 @@ function buildFundXRayComparison(current, prior) {
 // have unknown true entry, so they're flagged entryIsWindowStart and their
 // MOIC/IRR is measured from that window start, not from the real purchase.
 
+const MIN_INVESTED = 1000; // dollars, for a fund's own multiple and rate
+
 function xirr(flows) {
   const fl = flows.filter(f => Number.isFinite(f.t) && Number.isFinite(f.amount) && f.amount !== 0);
   if (fl.length < 2) return null;
@@ -982,6 +1003,28 @@ function buildPositionReturns(periods) {
             pricePerShare: l.pricePerShare == null ? null : l.pricePerShare / split,
           }));
           pos.events.push({ date: dateStr, type: 'split', ratio: split });
+          pos.shares = c.shares;
+        } else if (canLot && !pos.lotsUnavailable && unitBasisChanged(pos.lastHolding, c)) {
+          // Units on two bases (trap 66): only the change in the value filed is booked,
+          // never units times a price from the other basis.
+          const before = pos.lastHolding.marketValue || 0;
+          const change = (c.marketValue || 0) - before;
+          if (change > 0) {
+            pos.cost += change;
+            pos.invested += change;
+            pos.flows.push({ t: date, amount: -change });
+          } else if (change < 0) {
+            pos.cost += pos.cost * (change / before);
+            pos.realized -= change;
+            pos.flows.push({ t: date, amount: -change });
+          }
+          const f = c.shares / pos.shares;
+          pos.lots = pos.lots.map(l => ({
+            ...l,
+            shares: l.shares * f,
+            pricePerShare: l.pricePerShare == null ? null : l.pricePerShare / f,
+          }));
+          pos.events.push({ date: dateStr, type: 'unit_basis_change', usd: change });
           pos.shares = c.shares;
         } else if (canLot && !pos.lotsUnavailable) {
           const delta = c.shares - pos.shares;
@@ -1112,9 +1155,17 @@ function buildPositionReturns(periods) {
     invested,
     realized,
     currentValue,
-    moic: invested > 0 ? (realized + currentValue) / invested : null,
-    irr: xirr(usable.flatMap(p => p._flows)),
-    partialSales: sumEvents(usable, 'partial_realization'),
+    // a few dollars "invested" (stakes carried at a token price) make no multiple
+    moic: invested >= MIN_INVESTED ? (realized + currentValue) / invested : null,
+    irr: invested >= MIN_INVESTED ? xirr(usable.flatMap(p => p._flows)) : null,
+    // reductions, and the falls in value booked where the unit basis changed
+    partialSales:
+      sumEvents(usable, 'partial_realization') +
+      usable.reduce(
+        (sum, p) =>
+          sum + p.events.reduce((s2, e) => s2 + (e.type === 'unit_basis_change' ? Math.max(0, -e.usd) : 0), 0),
+        0
+      ),
     leftPrivateBook: sumEvents(usable, 'left_private_book'),
     windowStartCount: usable.filter(p => p.entryIsWindowStart).length,
     excludedCount: positions.length - usable.length,
