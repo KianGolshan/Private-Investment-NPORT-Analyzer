@@ -44,6 +44,7 @@ Companies are resolved from filing evidence and reviewed by hand; a fund's firm 
 | `/name/<key>`          | the same views for a name not yet reviewed into a company                                             |
 | `/fund/<key>`          | a fund's private book (X-Ray), timeline, marks against other funds, period compare, mark-implied returns |
 | `/firm/<id>`, `/firms` | a manager's private book, timeline, fund × company matrix, marks against others, changes               |
+| `/funds`               | every fund with private holdings, ranked by value or by share of net assets                           |
 | `/explore`             | pivot of firm, fund, company or class × month, quarter or year; every cell drills to its filings       |
 | `/activity`            | What's new: changes in newly filed reports, by firm and fund                                           |
 | `/compare`             | two to five companies, firms, funds or classes side by side                                            |

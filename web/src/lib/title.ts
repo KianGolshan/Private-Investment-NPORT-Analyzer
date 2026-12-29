@@ -13,6 +13,7 @@ export const PAGE_TITLES = {
   sectors: 'Private companies by sector, industry and theme',
   activity: "What's new: changes in newly filed N-PORT reports",
   firms: 'Firms by private value',
+  funds: 'Funds by private value',
   watchlist: 'Watchlist and tracked companies',
   compare: 'Compare private companies, firms and funds',
   about: 'About',

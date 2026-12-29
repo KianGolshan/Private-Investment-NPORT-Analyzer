@@ -1116,7 +1116,7 @@ export interface WatchlistAnswer extends Envelope {
 export interface TrackedDashboard extends Envelope {
   date: string;
   yearAgo: string;
-  companies: {
+  companies: ({
     companyId: number;
     name: string;
     funds: number;
@@ -1124,13 +1124,56 @@ export interface TrackedDashboard extends Envelope {
     fundsYearAgo: number;
     valueYearAgo: number;
     holderChange: number;
-    mainClass: string | null;
-    markDate: string | null;
-    median: number | null;
-    markChange12mPct: number | null;
-    markChangeFunds: number;
-    dispersionPct: number | null;
-    staleFunds: number;
+  } & MarkSummary)[];
+}
+
+/** One company's marks as of a date (lib/services/dashboard.js markSummary). */
+export interface MarkSummary {
+  companyId: number;
+  mainClass: string | null;
+  /** The class name is only a kind (Common, Preferred): funds may hold different securities under it. */
+  classIsGeneral: boolean;
+  markDate: string | null;
+  median: number | null;
+  markChange12mPct: number | null;
+  markChangeFunds: number;
+  dispersionPct: number | null;
+  dispersionFunds: number;
+  low: number | null;
+  high: number | null;
+  staleFunds: number;
+}
+
+/** /api/market/marks: the marks of every company in /api/market/top at the same date. */
+export interface MarketMarks extends Envelope {
+  date: string;
+  yearAgo: string;
+  results: MarkSummary[];
+}
+
+/** /api/market/funds: every fund with private holdings, each once. */
+export interface FundList extends Envelope {
+  date: string;
+  knownAsOf?: string;
+  categories?: string[];
+  group?: { level: string; key: string };
+  count: number;
+  totalValue: number;
+  results: {
+    rank: number;
+    fundKey: string;
+    label: string;
+    cik: string;
+    registrant: string | null;
+    seriesName: string | null;
+    accession: string;
+    markDate: string;
+    firms: { id: number; name: string }[];
+    value: number;
+    companies: number;
+    largest: { companyId: number; name: string; value: number };
+    netAssets: number | null;
+    shareOfNetAssets: number | null;
   }[];
 }
 

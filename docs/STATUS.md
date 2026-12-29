@@ -4,7 +4,7 @@
 (sectors, v2.4.0) and P13. Vantage is live at **https://vantage-kian.duckdns.org** (Oracle Cloud Always Free VM on Pay
 As You Go, DuckDNS, HTTPS from Caddy, nightly SEC refresh, auto-deploy of every green commit on `main`;
 [DEPLOY.md](DEPLOY.md)). **`main` is protected:** changes go through a pull request with the CI checks green
-(`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). The [backlog review](reviews/2026-12-28-backlog.md) (49 new companies, 28 links, generation 120 locally) is merged (PR #71). The seven UI fixes are on branch `ui-fixes-2026-12-28`, not merged. Waiting on
+(`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). The [backlog review](reviews/2026-12-28-backlog.md) (49 new companies, 28 links, generation 120 locally) is merged (PR #71). The seven UI fixes are merged (PR #72). Market's mark columns and the Funds page are on branch `richer-lists`, not merged. Waiting on
 the user: the Oracle security-list rule for SSH (DEPLOY.md 1A.6). Not started or deferred by choice: P7 (MCP server),
 P8's 30-night checkpoint. Next: the user's instructions.
 
@@ -39,6 +39,7 @@ The analyst workspace is served at `/`; the route map is in the [README](../READ
 | Position history    | `/company/<id>?pos=<fund>`            | one fund's legs at every filing, one mark line per class                                                                                          |
 | Fund                | `/fund/<key>`                         | private book (X-Ray), timeline, marks vs others, compare, mark-implied returns (labeled proxies)                                                  |
 | Firm                | `/firm/<id>`, `/firms`                | a manager's book, timeline, fund × company matrix, marks vs others, paged changes                                                                 |
+| Funds list          | `/funds`                              | every fund with private holdings, ranked by value or share of net assets; by sector, category and date                                            |
 | Sectors             | `/sectors`, `/sectors/<level>/<code>` | holdings by sector, industry or theme as of any date; by quarter (from positions vs from marks); per-share mark index; each company's mark change |
 | Explore             | `/explore`                            | firm/fund/company/class × month/quarter/year, every metric; any cell drills to the legs behind it                                                 |
 | Activity            | `/activity`                           | changes in newly filed reports, firm and fund filters, paged; KPIs over every match                                                               |
@@ -67,7 +68,27 @@ On the server: `sudo vantage-run npm run doctor`; timers `vantage-nightly` (06:1
 `vantage-autodeploy` (5 min), `vantage-duckdns`. Units come from `setup.sh`, not from deploys; the live server also
 has `/etc/systemd/system/vantage-{nightly,monthly}.service.d/memory.conf` (5 GB cap, 3 GB heap; 2026-10-14).
 
-## Where things stand (2026-12-28, seven UI fixes: branch `ui-fixes-2026-12-28`, PR open)
+## Where things stand (2026-12-28, richer lists: branch `richer-lists`, not merged)
+
+- **Asked:** item 1 of the data-cuts review: marks for every company on Market, and a ranked Funds page.
+- **Done:**
+  - Market shows each company's median mark, mark date, 12-month change, spread and stale marks (`/api/market/marks`; the
+    tracked list alone had them). One definition: `markSummary` in `lib/services/dashboard.js`. The table is full width
+    above the chart, with a smallest-value filter (`?min=1|10|100`, in $M).
+  - Funds page (`/funds`, in the menu): 1,036 funds by private value, share of net assets, companies or largest holding;
+    by sector, category and date, known-by-date too (`/api/market/funds`, `lib/services/fund-list.js`).
+  - A spread under a general class name (Common, Preferred) carries †: the funds may hold different securities (F85).
+  - The mark columns are hidden with "Filed by <date>": they read every filing. The warm-up reads the marks in steps.
+- **Tests:** 570 offline (566 pass, 4 skipped, 0 fail), web 93 of 93, lint, Prettier and build clean; both pages checked in
+  the app on generation 120 at 1440 and 375 px; figures equal raw EDGAR (F85). Not run: e2e (Chromium is not installed; CI
+  runs it), LIVE.
+- **Negative finding:** funds cannot be split by type (ETF, interval, closed-end) yet: neither N-PORT rows nor the stored
+  N-CEN tables hold a type. It would need new N-CEN fields, checked against real filings first.
+- **Open:** items 2 to 6 of the review (Explore by sector, ready-made questions, clearer tables, search, country view)
+  wait for the user's choice.
+- **Next prompt:** "explore by sector" (after the merge).
+
+## Where things stand (2026-12-28, seven UI fixes: PR #72, merged)
 
 - **Asked:** a full UI review, then "build the fixes". No number changed; no migration, no refresh needed.
 - **Done:**

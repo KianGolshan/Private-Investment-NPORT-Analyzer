@@ -34,6 +34,8 @@ const ROUTES = [
   '/name/{entity}',
   '/firms',
   '/firms?asof=2025-06-30',
+  '/funds',
+  '/funds?asof=2025-06-30',
   '/firm/{firm}',
   '/fund/{fund}',
   '/activity',

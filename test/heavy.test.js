@@ -27,6 +27,7 @@ test('heavy routes: the pivots, change feeds, stored rows and fund returns; not 
     '/api/funds/S000009228/compare/',
     // the tracked dashboard at a new date read every tracked company (review H1)
     '/api/market/tracked',
+    '/api/market/marks',
     // any spelling (review H2: /API/... reached the same handlers)
     '/API/analysis/pivot',
     '/Api/Analysis/Pivot',

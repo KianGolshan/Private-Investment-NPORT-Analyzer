@@ -8,11 +8,9 @@ import {
   firmPath,
   fundPath,
   longDate,
-  money,
   moneyC,
   moneyDelta,
   num,
-  pct,
   signedNum,
   tone,
 } from '../lib/format';
@@ -21,6 +19,7 @@ import { ScopeBar } from '../scope/ScopeBar';
 import { useCarry, useParam, useScope } from '../scope/scope';
 import { Badge, Card, Empty, ErrorBox, Kpi, Loading, TabPanel, Tabs } from '../ui/bits';
 import { DataTable, type Column } from '../ui/DataTable';
+import { GENERAL_CLASS_NOTE, markColumns } from '../ui/MarkColumns';
 import { PAGE_TITLES, usePageTitle } from '../lib/title';
 
 // Tracked & Watchlist (P6b W4): the viewer's own list of companies, firms and
@@ -322,39 +321,7 @@ function TrackedCompanies() {
       exportAs: [{ header: 'Funds a year earlier', value: r => r.fundsYearAgo }],
     },
     { id: 'class', header: 'Most-held class', value: r => r.mainClass, wrap: true },
-    {
-      id: 'median',
-      header: 'Median mark',
-      title: 'Median per-share mark of the funds that filed the class at its newest mark date',
-      value: r => r.median,
-      num: true,
-      render: r => (r.median != null ? money(r.median) : '—'),
-    },
-    { id: 'markDate', header: 'Mark date', value: r => r.markDate },
-    {
-      id: 'chg',
-      header: '12-month mark change',
-      title: "Median of each fund's own split-adjusted change on one instrument",
-      value: r => r.markChange12mPct,
-      num: true,
-      render: r =>
-        r.markChange12mPct != null ? (
-          <span class={tone(r.markChange12mPct)} title={`${r.markChangeFunds} funds`}>
-            {pct(r.markChange12mPct)}
-          </span>
-        ) : (
-          '—'
-        ),
-    },
-    {
-      id: 'spread',
-      header: 'Spread',
-      title: 'High / low − 1 of the funds’ marks at the newest mark date',
-      value: r => r.dispersionPct,
-      num: true,
-      render: r => (r.dispersionPct != null ? `${r.dispersionPct.toFixed(1)}%` : '—'),
-    },
-    { id: 'stale', header: 'Stale marks', value: r => r.staleFunds, num: true },
+    ...markColumns<TRow>(r => r),
   ];
   return (
     <div class="stack">
@@ -392,6 +359,9 @@ function TrackedCompanies() {
               filterPlaceholder="Filter companies…"
               maxHeight={640}
             />
+            <p class="muted small" style={{ margin: 0, padding: '8px 12px' }}>
+              {GENERAL_CLASS_NOTE}
+            </p>
           </Card>
         </>
       )}

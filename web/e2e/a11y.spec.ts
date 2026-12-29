@@ -13,6 +13,7 @@ const PAGES = [
   '/company/1?tab=marks',
   '/firm/3',
   '/firms',
+  '/funds',
   '/sectors',
   '/sectors?tab=marks',
   '/sectors/industry/tech.ai_models',

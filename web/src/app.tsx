@@ -15,6 +15,7 @@ import { useCarry } from './scope/scope';
 const Market = lazy(withReload(() => import('./pages/Market')));
 const Company = lazy(withReload(() => import('./pages/company')));
 const Firms = lazy(withReload(() => import('./pages/Firms')));
+const Funds = lazy(withReload(() => import('./pages/Funds')));
 const Firm = lazy(withReload(() => import('./pages/firm')));
 const Fund = lazy(withReload(() => import('./pages/fund')));
 const Activity = lazy(withReload(() => import('./pages/Activity')));
@@ -37,6 +38,7 @@ if (typeof window !== 'undefined')
 const NAV: { href: string; label: string; match: (p: string) => boolean }[] = [
   { href: '/', label: 'Market', match: p => p === '/' },
   { href: '/firms', label: 'Firms', match: p => p.startsWith('/firm') },
+  { href: '/funds', label: 'Funds', match: p => p.startsWith('/fund') },
   { href: '/sectors', label: 'Sectors', match: p => p.startsWith('/sectors') },
   { href: '/activity', label: "What's new", match: p => p.startsWith('/activity') },
   { href: '/explore', label: 'Explore', match: p => p.startsWith('/explore') },
@@ -49,7 +51,7 @@ const MORE = [
 ];
 
 // The views that read a date keep the one in use; What's new has its own dates.
-const DATED = new Set(['/', '/firms', '/sectors', '/explore', '/compare', '/watchlist']);
+const DATED = new Set(['/', '/firms', '/funds', '/sectors', '/explore', '/compare', '/watchlist']);
 
 function Sidebar() {
   const { path } = useLocation();
@@ -292,6 +294,7 @@ function Shell() {
                 <Route path="/company/:slug" component={Company} />
                 <Route path="/name/:key" component={Company} />
                 <Route path="/firms" component={Firms} />
+                <Route path="/funds" component={Funds} />
                 <Route path="/firm/:id" component={Firm} />
                 <Route path="/fund/:key" component={Fund} />
                 <Route path="/activity" component={Activity} />

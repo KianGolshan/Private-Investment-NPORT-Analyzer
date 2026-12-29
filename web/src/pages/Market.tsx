@@ -1,8 +1,8 @@
 import { BASIS, BasisNote } from '../ui/Basis';
 import { lazy } from 'preact-iso';
-import { useCallback } from 'preact/hooks';
+import { useCallback, useMemo } from 'preact/hooks';
 import { qs, useApi } from '../api/client';
-import type { Envelope, Freshness, TopCompanies } from '../api/types';
+import type { Envelope, Freshness, MarketMarks, TopCompanies } from '../api/types';
 import { companyPath, longDate, moneyC, num } from '../lib/format';
 import { ScopeBar } from '../scope/ScopeBar';
 import { useCarry, useParam, useScope } from '../scope/scope';
@@ -11,6 +11,7 @@ import { CategoryBadge, CategorySwitch, useCategoryFilter } from '../ui/Category
 import { KnownSwitch, knownNote, useKnown } from '../ui/Known';
 import { Chart } from '../ui/Chart';
 import { DataTable, type Column } from '../ui/DataTable';
+import { GENERAL_CLASS_NOTE, markColumns } from '../ui/MarkColumns';
 import type { ChartTheme } from '../ui/theme';
 import { baseOption } from '../ui/theme';
 import { usePageTitle } from '../lib/title';
@@ -22,6 +23,12 @@ type Row = TopCompanies['results'][number];
 // Every company, so the filter box and the export cover the count above them; the
 // list stopped at 300 of 1,317 without saying so (UI review 2026-12-28).
 const MARKET_LIMIT = 5000;
+const MIN_VALUES = [
+  ['', 'Any value'],
+  ['1', '$1M or more'],
+  ['10', '$10M or more'],
+  ['100', '$100M or more'],
+] as const;
 
 function Top() {
   const [scope] = useScope();
@@ -36,6 +43,23 @@ function Top() {
   );
   const noun = cat.all ? 'private holdings' : 'private companies';
   const d = top.data;
+  // The marks read every filing, so they are left out when only the filings known at the date count.
+  const showMarks = !known.on;
+  const marks = useApi<MarketMarks>(showMarks ? `/api/market/marks${qs({ date: scope.asof })}` : null);
+  const m = marks.data;
+  // joined only to rows of the same data version and date
+  const marksOf = useMemo(
+    () =>
+      new Map(
+        showMarks && m && d && m.refreshId === d.refreshId && m.date === d.date
+          ? m.results.map(x => [x.companyId, x])
+          : []
+      ),
+    [m, d, showMarks]
+  );
+  const [minParam, setMin] = useParam('min');
+  const min = MIN_VALUES.some(([v]) => v === minParam) ? minParam : '';
+  const rows = useMemo(() => (d?.results ?? []).filter(r => r.value >= Number(min) * 1e6), [d, min]);
 
   const build = useCallback(
     (t: ChartTheme) => {
@@ -94,6 +118,7 @@ function Top() {
     industryColumn<Row>(carry),
     { id: 'funds', header: 'Funds', value: r => r.funds, num: true },
     { id: 'value', header: 'Value', value: r => r.value, num: true, render: r => moneyC(r.value) },
+    ...(showMarks ? markColumns<Row>(r => marksOf.get(r.companyId)) : []),
     {
       id: 'indirect',
       header: 'Held indirectly',
@@ -157,29 +182,49 @@ function Top() {
               not been reviewed yet. Some are not private companies. Search finds them by name.
             </p>
           )}
-          <div class="grid-2">
-            <Card title="Top 15 by value">
-              {d.results.length ? (
-                <Chart build={build} height={420} label={`Top 15 ${noun} by value`} />
-              ) : (
-                <Empty>None.</Empty>
-              )}
-            </Card>
-            <Card title={cat.all ? 'All private holdings' : 'Operating companies'} flush>
-              <DataTable
-                basis={`${BASIS}. ${knownNote(scope.asof, !!d.knownAsOf)}`}
-                source={d}
-                columns={columns}
-                rows={d.results}
-                total={d.companies}
-                rowKey={r => String(r.companyId)}
-                sort={{ id: 'value', desc: true }}
-                exportName={`private-${cat.all ? 'holdings' : 'companies'}-${scope.asof || 'latest'}${d.knownAsOf ? '-known' : ''}`}
-                filterPlaceholder="Filter by name…"
-                maxHeight={420}
-              />
-            </Card>
-          </div>
+          <ErrorBox error={showMarks ? marks.error : null} />
+          <Card title={cat.all ? 'All private holdings' : 'Operating companies'} flush>
+            <DataTable
+              basis={`${BASIS}. ${knownNote(scope.asof, !!d.knownAsOf)}`}
+              source={d}
+              columns={columns}
+              rows={rows}
+              total={d.companies}
+              rowKey={r => String(r.companyId)}
+              sort={{ id: 'value', desc: true }}
+              exportName={`private-${cat.all ? 'holdings' : 'companies'}-${scope.asof || 'latest'}${d.knownAsOf ? '-known' : ''}`}
+              filterPlaceholder="Filter by name…"
+              maxHeight={520}
+              toolbar={
+                <select
+                  class="input"
+                  aria-label="Smallest value held"
+                  value={min}
+                  onChange={e => setMin((e.target as HTMLSelectElement).value)}
+                >
+                  {MIN_VALUES.map(([v, label]) => (
+                    <option key={v} value={v}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              }
+            />
+            <p class="muted small" style={{ margin: 0, padding: '8px 12px' }}>
+              {!showMarks
+                ? 'Mark columns are hidden while only the filings known on that date count: they read every filing.'
+                : marks.loading && !m
+                  ? 'Loading marks…'
+                  : GENERAL_CLASS_NOTE}
+            </p>
+          </Card>
+          <Card title="Top 15 by value">
+            {d.results.length ? (
+              <Chart build={build} height={420} label={`Top 15 ${noun} by value`} />
+            ) : (
+              <Empty>None.</Empty>
+            )}
+          </Card>
         </>
       )}
     </div>
