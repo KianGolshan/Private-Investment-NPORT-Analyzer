@@ -78,8 +78,11 @@ export const count = (n: number | null | undefined, one: string, many = `${one}s
 export const signedNum = (v: number | null | undefined) =>
   bad(v) ? '—' : v === 0 ? '0' : (v > 0 ? '+' : '−') + int.format(Math.abs(v));
 
+/** An unsigned percent; from 1,000% up in whole percents with separators ("39,921%"). */
+export const plainPct = (v: number, digits = 1) => (v >= 1000 ? `${int.format(v)}%` : `${v.toFixed(digits)}%`);
+
 export const pct = (v: number | null | undefined, digits = 1) =>
-  bad(v) ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(digits)}%`;
+  bad(v) ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${plainPct(Math.abs(v), digits)}`;
 
 /** A fraction of a whole, unsigned: 0.0612 -> "6.12%". (N-PORT pctNav is already a percent: use pctOfNav.) */
 export const share = (fraction: number | null | undefined, digits = 2) =>

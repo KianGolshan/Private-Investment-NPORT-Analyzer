@@ -425,7 +425,7 @@ web/src/ui/Chart.tsx, echarts.ts   ECharts (modular, lazy chunk), colors from th
 web/src/ui/CommandPalette.tsx      one search: companies and unreviewed names (/api/search), firms, funds; ranked by match
 web/src/ui/ChangesTable.tsx        position changes worded as filed (first reported, added, reduced, no longer reported…)
 web/src/lib/{format,export,prefs}  formatting (one copy), exports (SheetJS lazy), theme/density preferences
-web/src/pages/                     Market, Company (overview, holders, changes, marks), Firms, Firm, Fund, Activity
+web/src/pages/                     Market, Company (overview, holders, changes, marks), Firms, Funds, Firm, Fund, Activity
 web/src/styles/{tokens,base}.css   design tokens (light, dark, compact) and shared components
 ```
 
@@ -540,6 +540,9 @@ curation and code revisions) and `job` (the last job's state). A retired firm id
   every company view takes ?firm=&fund=&class=&kind= (lists: repeated or comma-separated) and echoes `scope`
 /api/entities/:issuerKey[/…same views]           unreviewed names; a resolved key answers 301
 /api/market/top?date=&tracked=1&limit=           private companies as of D (default 100, at most 5,000)
+/api/market/marks?date=                          every company of /market/top: most-held class, median, 12-month change,
+                                                 spread, stale funds (dashboard.js markSummary, as the tracked list)
+/api/market/funds?date=&category=&sector=&known=1   every fund with private holdings, each once, by value
 /api/market/countries?date=   /api/market/tracked?date=   /api/feed?since=&until=&all=1
 /api/firms?date=&q=   /api/firms/:id?date=   /api/firms/:id/marks/:companyId
   /api/firms also answers uniqueValue, uniqueFunds: each fund once (a co-advised fund counts for each firm)

@@ -111,6 +111,7 @@ test('the nav starts at Market, the watchlist never opens empty, and old links s
   await expect(nav.getByRole('link')).toHaveText([
     'Market',
     'Firms',
+    'Funds',
     'Sectors',
     "What's new",
     'Explore',

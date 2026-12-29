@@ -82,6 +82,8 @@ function requests() {
     ...tracked.map(c => ['classes', `/api/companies/${c.id}/classes`]),
     ...tracked.map(c => ['marks', `/api/companies/${c.id}/marks`]),
     ['firms', '/api/firms'],
+    ['market funds', '/api/market/funds'],
+    ['market marks', '/api/market/marks'],
     ...firmsTop.map(id => ['firm book', `/api/firms/${id}`]),
     ...firmsTop.map(id => ['firm changes', `/api/firms/${id}/changes`]),
     ['market top', '/api/market/top'],

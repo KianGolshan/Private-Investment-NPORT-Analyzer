@@ -91,6 +91,7 @@ function plan(db) {
     groups.market.push(`/api/market/top${q({ date, limit: 200 })}`, `/api/sectors${q({ date })}`);
     groups.market.push(`/api/firms${q({ date })}`, `/api/market/countries${q({ date })}`);
     groups.market.push(`/api/watchlist${q({ date })}`, `/api/market/tracked${q({ date })}`);
+    groups.market.push(`/api/market/marks${q({ date })}`, `/api/market/funds${q({ date })}`);
   }
   groups.market.push(
     `/api/market/movers${q({ from: '2025-12-31', to: '2026-06-30' })}`,

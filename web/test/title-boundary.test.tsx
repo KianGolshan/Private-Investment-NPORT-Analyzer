@@ -22,6 +22,7 @@ describe('page titles', () => {
       '/sectors': PAGE_TITLES.sectors,
       '/activity': PAGE_TITLES.activity,
       '/firms': PAGE_TITLES.firms,
+      '/funds': PAGE_TITLES.funds,
       '/watchlist': PAGE_TITLES.watchlist,
       '/compare': PAGE_TITLES.compare,
       '/about': PAGE_TITLES.about,

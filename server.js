@@ -66,6 +66,7 @@ const APP_ROUTES = [
   '/fund/:key',
   '/firm/:id',
   '/firms',
+  '/funds',
   '/activity',
   '/explore',
   '/sectors',

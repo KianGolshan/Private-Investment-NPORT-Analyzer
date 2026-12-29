@@ -37,7 +37,7 @@ in the text; no sideways scrolling (desktop and 375 px); no console error; no AP
 ## Routes walked
 
 Market (Top, Movers, Newly reported; all holdings; tracked; by sector, industry, theme; as of a past date) ·
-Company (every tab; the position drawer; as of a past date) · an unreviewed name · Firms (latest, past) · Firm (every
+Company (every tab; the position drawer; as of a past date) · an unreviewed name · Firms (latest, past) · Funds (latest, past) · Firm (every
 tab) · Fund (every tab) · What's new (one page and all) · Explore (default, company rows over a range) · Sectors
 (each level, each tab, ranges) · a sector, an industry and a theme page (default and a range) · Compare (empty,
 companies, firms, funds) · Watchlist (tracked, yours) · About · Status. Ids come from whichever warehouse the server
