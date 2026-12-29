@@ -41,6 +41,7 @@ const ROUTES = [
   '/activity',
   '/activity?all=1',
   '/explore',
+  '/explore?sector=tech&rows=fund',
   '/explore?rows=company&from=2024-06-30&to=2026-06-30',
   '/sectors',
   '/sectors?level=industry',

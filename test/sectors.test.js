@@ -334,3 +334,81 @@ test('search: sector, industry and theme names; "AI" is a strong match for the t
   assert.ok(unifiedSearch(db, 'biotech').some(h => h.type === 'sector' && h.code === 'hc.biotech'));
   assert.equal(unifiedSearch(db, 'Anthropic')[0].type, 'company');
 });
+
+test('Explore by sector: a filtered pivot adds up to the group, at every period end, and is the group’s row', () => {
+  const o = { from: '2025-06-30', to: '2026-06-30', period: 'quarter', categories: ['company'], limit: 1e6 };
+  for (const level of ['sector', 'industry', 'theme']) {
+    const by = analysis.pivot(db, { ...o, rows: level });
+    assert.ok(by.results.length > 1, level);
+    for (const row of by.results) {
+      const group = { level, key: row.key };
+      const p = analysis.pivot(db, { ...o, rows: 'fund', group });
+      assert.deepEqual(p.group, group);
+      for (const m of p.metrics)
+        p.total[m].forEach((v, i) => assert.ok(near(v, row[m][i]), `${level} ${row.key} ${m} ${i}`));
+      p.periods.forEach((per, i) =>
+        assert.ok(near(p.total.value[i], sectors.groupCompanies(db, { ...group, date: per.to }).totalValue), row.key)
+      );
+      // each fund once: the funds add up to the total, starts included
+      const add = f => p.results.reduce((s, r) => s + f(r), 0);
+      assert.ok(
+        near(
+          add(r => r.value.at(-1)),
+          p.total.value.at(-1)
+        )
+      );
+      assert.ok(
+        near(
+          add(r => r.startValue),
+          p.total.startValue
+        )
+      );
+    }
+  }
+});
+
+test('Explore by sector: the drill sums to the filtered cell and lists only that group’s companies', () => {
+  const { groupIds } = require('../lib/services/sector-labels');
+  const group = { level: 'industry', key: 'tech.ai_models' };
+  const o = { from: '2025-12-31', to: '2026-06-30', categories: ['company'], group };
+  const ids = groupIds(db, group);
+  const p = analysis.pivot(db, { ...o, rows: 'firm', period: 'year', limit: 1e6 });
+  const [per] = p.periods;
+  let filled = 0;
+  for (const row of [...p.results, { key: null, ...p.total }])
+    for (const metric of p.metrics) {
+      const d = analysis.drill(db, {
+        ...o,
+        rows: 'firm',
+        key: row.key,
+        metric,
+        from: per.from,
+        to: per.to,
+        limit: 1e6,
+      });
+      assert.ok(near(d.total, row[metric][0]), `${row.key} ${metric}`);
+      assert.deepEqual(d.group, group);
+      assert.ok(d.events.every(e => ids.has(e.companyId)));
+      filled += d.count;
+    }
+  assert.ok(filled > 0);
+});
+
+test('Explore by sector: one filter at a time, real codes only; none changes nothing', async () => {
+  const url = '/api/analysis/pivot?rows=firm&from=2025-12-31&to=2026-06-30';
+  await api(`${url}&sector=tech&theme=ai`).expect(400);
+  for (const r of ['pivot?rows=firm', 'drill?rows=firm&metric=value']) {
+    await api(`/api/analysis/${r}&sector=nope`).expect(404);
+    await api(`/api/analysis/${r}&industry=__proto__`).expect(404);
+  }
+  const plain = analysis.pivot(db, { rows: 'firm' });
+  assert.equal('group' in plain, false);
+  // a group no fund holds before the first filing: empty, not an error
+  const none = analysis.pivot(db, {
+    rows: 'firm',
+    group: { level: 'sector', key: 'tech' },
+    from: '2018-01-31',
+    to: '2018-12-31',
+  });
+  assert.deepEqual([none.count, none.total.value.at(-1)], [0, 0]);
+});

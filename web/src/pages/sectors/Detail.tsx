@@ -4,12 +4,13 @@ import type { Freshness, MarkChanges, MarkIndex, SectorCompanies } from '../../a
 import { companyPath, longDate, moneyC, num, pct, sectorPath, share } from '../../lib/format';
 import { usePageTitle } from '../../lib/title';
 import { ScopeBar } from '../../scope/ScopeBar';
-import { useCarry, isRange, useParam, useScope, useSetParams } from '../../scope/scope';
+import { useCarry, isRange, useParam, useScope, useSetParams, windowOf } from '../../scope/scope';
 import { BASIS, BasisNote } from '../../ui/Basis';
 import { Card, Empty, ErrorBox, isNotFound, Kpi, Loading, Segmented } from '../../ui/bits';
 import { DataTable } from '../../ui/DataTable';
 import { Term } from '../../ui/Term';
 import NotFound from '../NotFound';
+import { Holders } from './Holders';
 import { asLevel, IndexChart, IndexTable, indexPct, type IndexView, LEVEL_LABEL } from './shared';
 
 // One sector, industry or theme (P14, ADR 0010): its companies as of a date,
@@ -40,6 +41,8 @@ export default function SectorDetail() {
   const base = g?.points.find(p => p.index != null);
   const valueBase = g?.points.find(p => p.valueIndex != null);
   const c = cos.data;
+  // the range, or the year up to the date the companies are read at
+  const held = c ? windowOf(scope, c.date, 1) : null;
 
   return (
     <div class="stack">
@@ -93,6 +96,7 @@ export default function SectorDetail() {
           />
         </div>
       )}
+      {held && <Holders level={level} code={key} from={held.from} to={held.to} />}
       <Card flush>
         <div class="row wrap" style={{ padding: '12px 12px 0' }}>
           <strong>

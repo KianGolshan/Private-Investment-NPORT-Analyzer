@@ -20,6 +20,7 @@ import {
 } from '../lib/format';
 import { FirmPicker } from '../scope/FirmPicker';
 import { ScopeBar } from '../scope/ScopeBar';
+import { SectorFilter, useSectorFilter } from '../ui/SectorFilter';
 import { scopeParams, useCarry, useParam, useScope, useSetParams, windowOf } from '../scope/scope';
 import { Badge, Card, Empty, ErrorBox, FilingRef, Kpi, Loading, Segmented } from '../ui/bits';
 import { Chart } from '../ui/Chart';
@@ -108,10 +109,11 @@ export default function Explore() {
   const filters = scopeParams(scope, ['firm', 'fund']);
   // Operating companies by default, like Market (?show=all: every private holding; review 2026-10-18 W4).
   const cat = useCategoryFilter();
+  const group = useSectorFilter();
 
   const pivot = useApi<Pivot>(
     to
-      ? `/api/analysis/pivot${qs({ rows, period, from, to, limit, tracked: trackedP === '1', category: cat.category, ...filters })}`
+      ? `/api/analysis/pivot${qs({ rows, period, from, to, limit, tracked: trackedP === '1', category: cat.category, ...group.params, ...filters })}`
       : null
   );
   const p = pivot.data;
@@ -129,6 +131,7 @@ export default function Explore() {
           to: drillPeriod.to,
           tracked: trackedP === '1',
           category: cat.category,
+          ...group.params,
           ...filters,
         })}`
       : null
@@ -298,6 +301,7 @@ export default function Explore() {
       <div class="row wrap">
         <ScopeBar supports={{ range: true, filters: ['firm', 'fund'] }} newest={newest} />
         <CategorySwitch />
+        <SectorFilter />
         <FirmPicker />
         <label class="row small">
           <input
@@ -445,14 +449,14 @@ export default function Explore() {
           )}
           <Card title="Table" flush>
             <DataTable
-              basis={`${BASIS}. ${p.categories ? 'Operating companies only' : 'Every private holding'}`}
+              basis={`${BASIS}. ${p.categories ? 'Operating companies only' : 'Every private holding'}${p.group ? `. Only ${p.group.level} ${p.group.key}` : ''}`}
               source={p}
               columns={columns}
               rows={shown}
               total={p.count}
               rowKey={r => String(r.key)}
               totals={totals}
-              exportName={`explore-${rows}-${period}-${metric}-${p.from}-${p.to}`}
+              exportName={`explore-${rows}-${p.group ? `${p.group.key}-` : ''}${period}-${metric}-${p.from}-${p.to}`}
               filterPlaceholder={`Filter ${ROW_PLURAL[rows].toLowerCase()}…`}
               maxHeight={560}
             />
@@ -595,12 +599,12 @@ function DrillView({
                 </span>
               </div>
               <DataTable
-                basis={`${BASIS}. ${d.categories ? 'Operating companies only' : 'Every private holding'}`}
+                basis={`${BASIS}. ${d.categories ? 'Operating companies only' : 'Every private holding'}${d.group ? `. Only ${d.group.level} ${d.group.key}` : ''}`}
                 source={d}
                 columns={columns}
                 rows={d.events}
                 rowKey={(e, i) => `${e.fundKey}|${e.companyId}|${e.accession ?? e.markDate}|${i}`}
-                exportName={`drill-${d.rows}-${d.key ?? 'total'}-${d.metric}-${d.from}-${d.to}`}
+                exportName={`drill-${d.rows}-${d.key ?? 'total'}-${d.group ? `${d.group.key}-` : ''}${d.metric}-${d.from}-${d.to}`}
                 empty="No filings in this cell."
               />
             </>

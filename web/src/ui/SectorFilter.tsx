@@ -38,6 +38,8 @@ export function SectorFilter() {
     >
       <option value="">All sectors</option>
       <optgroup label="Sectors">
+        {/* reached from its own page only; offered while it is the choice, so the box never reads "All sectors" */}
+        {f.key === 'unclassified' && <option value={value}>Not yet classified</option>}
         {t.data.sectors.map(s => (
           <option key={s.code} value={`sector:${s.code}`}>
             {s.name}

@@ -10,26 +10,28 @@
 //
 // Goldens (docs/GOLDEN-NUMBERS.md, by company as the app reads them; the
 // by-company totals of A1 and A2 are in GOLDEN-NUMBERS A1 and the P4.5 log in
-// archive/STATUS-history.md). Historical dates only, so a new filing cannot
+// archive/STATUS-history.md; Fundrise's two Anthropic vehicles since 2026-12-28, F87).
+// A review that links a new name to one of these companies moves its golden: update
+// it here in the same pull request, or the deploy rolls itself back (LESSONS). Historical dates only, so a new filing cannot
 // move them; an amendment can, and then GOLDEN-NUMBERS is re-verified first.
 // Exits 1 on any failed check.
 const GOLDENS = [
   {
     name: 'A1 Anthropic 2026-03-31',
     path: '/api/companies/1/exposure?date=2026-03-31',
-    funds: 72,
-    billions: [5.945, 3],
+    funds: 73,
+    billions: [6.021, 3],
   },
   {
     name: 'A2 Anthropic 2026-06-30',
     path: '/api/companies/1/exposure?date=2026-06-30',
-    funds: 117,
-    billions: [17.29, 2],
+    funds: 118,
+    billions: [17.47, 2],
   },
   {
     name: 'A4 Anthropic known as of 2026-06-30',
     path: '/api/companies/1/exposure?date=2026-06-30&knownAsOf=2026-06-30',
-    funds: 82,
+    funds: 83,
   },
   { name: 'A5 Stripe 2025-06-30', path: '/api/companies/5/exposure?date=2025-06-30', funds: 49, billions: [1.02, 2] },
   { name: 'A5 Stripe 2025-12-31', path: '/api/companies/5/exposure?date=2025-12-31', funds: 35, billions: [1.31, 2] },

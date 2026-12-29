@@ -4,9 +4,11 @@
 (sectors, v2.4.0) and P13. Vantage is live at **https://vantage-kian.duckdns.org** (Oracle Cloud Always Free VM on Pay
 As You Go, DuckDNS, HTTPS from Caddy, nightly SEC refresh, auto-deploy of every green commit on `main`;
 [DEPLOY.md](DEPLOY.md)). **`main` is protected:** changes go through a pull request with the CI checks green
-(`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). The [backlog review](reviews/2026-12-28-backlog.md) (49 new companies, 28 links, generation 120 locally) is merged (PR #71). The seven UI fixes are merged (PR #72). Market's mark columns and the Funds page are on branch `richer-lists`, not merged. Waiting on
+(`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). The [backlog review](reviews/2026-12-28-backlog.md) (49 new companies, 28 links, generation 120 locally) is merged (PR #71). The seven UI fixes are merged (PR #72). Market's mark columns and the Funds page are merged (PR #73). Explore by sector is on branch `explore-by-sector`, not merged. Waiting on
 the user: the Oracle security-list rule for SSH (DEPLOY.md 1A.6). Not started or deferred by choice: P7 (MCP server),
 P8's 30-night checkpoint. Next: the user's instructions.
+**The live site still runs PR #70's build (`252fc89`)**: the deploys of #71 to #73 rolled back on out-of-date goldens in
+`scripts/smoke.js`, fixed on branch `explore-by-sector` (F87); check `/readyz` after the merge.
 
 ## Phase tracker
 
@@ -68,7 +70,22 @@ On the server: `sudo vantage-run npm run doctor`; timers `vantage-nightly` (06:1
 `vantage-autodeploy` (5 min), `vantage-duckdns`. Units come from `setup.sh`, not from deploys; the live server also
 has `/etc/systemd/system/vantage-{nightly,monthly}.service.d/memory.conf` (5 GB cap, 3 GB heap; 2026-10-14).
 
-## Where things stand (2026-12-28, richer lists: branch `richer-lists`, not merged)
+## Where things stand (2026-12-28, Explore by sector: branch `explore-by-sector`, not merged)
+
+- **Asked:** item 2 of the data-cuts review: narrow Explore to a sector, and show who holds a sector.
+- **Done:**
+  - Explore has the sector, industry and theme filter Market has (`?sector=`, `?industry=`, `?theme=` on
+    `/api/analysis/pivot` and `/drill`; one at a time; the answer says `group`, and exports name it).
+  - Each sector page lists the firms or funds that hold it: value, change, from positions, from marks, over the range or
+    the year to its date (`web/src/pages/sectors/Holders.tsx`, the same pivot), with a link to Explore.
+  - AI models & labs, year to 2026-10-31: $31.69B in 30 firms; Capital Group +$5.45B from positions, Fidelity −$680.6M.
+- **Tests:** 573 offline (569 pass, 4 skipped, 0 fail), web 97 of 97, lint, Prettier and build clean; checked in the app on
+  generation 120 at 1440 and 375 px. A filtered pivot equals the group's own row and its as-of total at every period end;
+  Coatue's AI book equals raw EDGAR at five filings (F86). Not run: e2e (CI runs it), LIVE.
+- **Open:** search, ready-made questions, clearer tables, country view: wait for the user's choice.
+- **Next prompt:** "better search" (after the merge).
+
+## Where things stand (2026-12-28, richer lists: PR #73, merged)
 
 - **Asked:** item 1 of the data-cuts review: marks for every company on Market, and a ranked Funds page.
 - **Done:**

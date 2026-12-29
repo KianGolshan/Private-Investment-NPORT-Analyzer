@@ -556,6 +556,7 @@ curation and code revisions) and `job` (the last job's state). A retired firm id
 /api/analysis/drill?rows=&key=&metric=&from=&to=[&tracked=1&firm=&fund=&company=]   the legs behind one pivot
                                                  cell (no key = the total row), grouped by filing; 200 largest
 /api/analysis/compare?rows=company|firm|fund|class&key=…&key=…&period=&from=&to=   2 to 5 keys (class: id:label)
+  pivot and drill take one of ?sector=, ?industry=, ?theme= (echoed as `group`), as Market's lists do
 /api/market/movers?from=&to=&tracked=1&limit=    mark effect and net position flow per company, top each way
 /api/market/new?from=&to=                        companies first reported (first stored holding) in the window
   the three Market routes take ?category=company,fund,clo,insurance (default: every category; migration 0022);
