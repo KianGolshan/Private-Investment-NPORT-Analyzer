@@ -17,7 +17,7 @@ import {
   splitText,
   tone,
 } from '../../lib/format';
-import { useParam } from '../../scope/scope';
+import { carry as carryScope, EMPTY_SCOPE, useCarry, useParam, useScope } from '../../scope/scope';
 import { Badge, Card, ErrorBox, FilingRef, Kpi, Loading, Segmented } from '../../ui/bits';
 import { DataTable } from '../../ui/DataTable';
 import { costColumns, multiple } from '../../ui/Cost';
@@ -41,15 +41,28 @@ const KIND_LABEL: Record<PrivateKind, string> = {
 };
 const KINDS = Object.keys(KIND_LABEL) as PrivateKind[];
 
-/** The filing picker shared by the three tabs (?filing=<accession>, default the newest). */
+/**
+ * The filing picker shared by the three tabs (?filing=<accession>; by default the
+ * fund's latest on or before the date being read). `link` keeps the date read: the
+ * picked filing's, or the page's.
+ */
 function useFiling(fund: FundFilings) {
   const [acc, setAcc] = useParam('filing');
   const filings = fund.filings;
-  const current = filings.find(f => f.accession === acc) ?? filings[0];
+  const [scope] = useScope();
+  const carry = useCarry();
+  const picked = filings.find(f => f.accession === acc); // newest first
+  const current = picked ?? (scope.asof ? filings.find(f => f.reportDate <= scope.asof) : filings[0]);
+  const link = (href: string) => (picked ? carryScope(href, { ...EMPTY_SCOPE, asof: picked.reportDate }) : carry(href));
   const picker = (
     <label class="row small">
       Filing
-      <select class="input" value={current?.accession} onChange={e => setAcc((e.target as HTMLSelectElement).value)}>
+      <select
+        class="input"
+        value={current?.accession ?? ''}
+        onChange={e => setAcc((e.target as HTMLSelectElement).value)}
+      >
+        {!current && <option value="">None on or before {scope.asof}</option>}
         {filings.map(f => (
           <option key={f.accession} value={f.accession}>
             {f.reportDate} ({f.form}, filed {f.filingDate})
@@ -58,14 +71,14 @@ function useFiling(fund: FundFilings) {
       </select>
     </label>
   );
-  return { current, picker, filings };
+  return { current, picker, filings, link };
 }
 
 const privateBy = (h: XrayHolding) =>
   h.company ? `company status (${h.company.name})` : (h.labels[0] ?? (h.unreviewed ? 'unreviewed name' : '—'));
 
 export function XRay({ fund, name }: Props) {
-  const { current, picker } = useFiling(fund);
+  const { current, picker, link } = useFiling(fund);
   const key = fund.fund.fundKey;
   const x = useApi<Xray>(
     current ? `/api/funds/${encodeURIComponent(key)}/xray${qs({ accession: current.accession })}` : null
@@ -131,7 +144,7 @@ export function XRay({ fund, name }: Props) {
                   value: (h: XrayHolding) => h.company?.name ?? h.name,
                   render: h =>
                     h.company ? (
-                      <a href={companyPath(h.company.id, h.company.name) + `?fund=${encodeURIComponent(key)}`}>
+                      <a href={link(companyPath(h.company.id, h.company.name) + `?fund=${encodeURIComponent(key)}`)}>
                         {h.company.name}
                       </a>
                     ) : h.unreviewed ? (

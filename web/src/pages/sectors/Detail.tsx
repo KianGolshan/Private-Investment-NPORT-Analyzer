@@ -4,7 +4,7 @@ import type { Freshness, MarkChanges, MarkIndex, SectorCompanies } from '../../a
 import { companyPath, longDate, moneyC, num, pct, sectorPath, share } from '../../lib/format';
 import { usePageTitle } from '../../lib/title';
 import { ScopeBar } from '../../scope/ScopeBar';
-import { isRange, useParam, useScope, useSetParams } from '../../scope/scope';
+import { useCarry, isRange, useParam, useScope, useSetParams } from '../../scope/scope';
 import { BASIS, BasisNote } from '../../ui/Basis';
 import { Card, Empty, ErrorBox, isNotFound, Kpi, Loading, Segmented } from '../../ui/bits';
 import { DataTable } from '../../ui/DataTable';
@@ -19,6 +19,7 @@ export default function SectorDetail() {
   const level = asLevel(params.level ?? '');
   const key = decodeURIComponent(params.code ?? '');
   const [scope] = useScope();
+  const carry = useCarry();
   const setParams = useSetParams();
   const [viewP] = useParam('view');
   const view: IndexView = viewP === 'value' ? 'value' : 'typical';
@@ -131,7 +132,7 @@ export default function SectorDetail() {
                 id: 'name',
                 header: 'Company',
                 value: r => r.name,
-                render: r => <a href={companyPath(r.companyId, r.name)}>{r.name}</a>,
+                render: r => <a href={carry(companyPath(r.companyId, r.name))}>{r.name}</a>,
                 exportAs: [{ header: 'Company id', value: r => r.companyId }],
                 wrap: true,
               },
@@ -166,7 +167,7 @@ export default function SectorDetail() {
                 id: 'name',
                 header: 'Company',
                 value: r => r.name,
-                render: r => <a href={companyPath(r.companyId, r.name)}>{r.name}</a>,
+                render: r => <a href={carry(companyPath(r.companyId, r.name))}>{r.name}</a>,
                 exportAs: [{ header: 'Company id', value: r => r.companyId }],
                 wrap: true,
               },
@@ -177,7 +178,7 @@ export default function SectorDetail() {
                       header: 'Industry',
                       value: (r: SectorCompanies['results'][number]) => r.industryLabel,
                       render: (r: SectorCompanies['results'][number]) =>
-                        r.industry ? <a href={sectorPath('industry', r.industry)}>{r.industryLabel}</a> : '—',
+                        r.industry ? <a href={carry(sectorPath('industry', r.industry))}>{r.industryLabel}</a> : '—',
                       wrap: true,
                     },
                   ]

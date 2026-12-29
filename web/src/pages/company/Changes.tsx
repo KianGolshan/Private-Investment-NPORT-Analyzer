@@ -1,7 +1,7 @@
 import { useMemo } from 'preact/hooks';
 import { qs, useApi } from '../../api/client';
 import type { Activity, Bridge, Pivot } from '../../api/types';
-import { num } from '../../lib/format';
+import { longDate, num } from '../../lib/format';
 import { ScopeBar } from '../../scope/ScopeBar';
 import { isRange, scopeParams, useScope, windowOf } from '../../scope/scope';
 import { Card, ErrorBox, Kpi, Loading } from '../../ui/bits';
@@ -52,7 +52,11 @@ export default function Changes({ base, sq, subject, name, newest, openPosition 
           fundName={opts.fundName}
         />
         <FilterPickers firms={opts.firms} classes={opts.classes} kinds={opts.indirect} />
-        {!range && <span class="muted small">The year to the newest mark date. Pick a range to change it.</span>}
+        {!range && (
+          <span class="muted small">
+            The year to {scope.asof ? longDate(scope.asof) : 'the newest mark date'}. Pick a range to change it.
+          </span>
+        )}
       </div>
       <ErrorBox error={bridge.error || act.error || pivot.error} />
       {bridge.loading && !b && <Loading rows={6} />}

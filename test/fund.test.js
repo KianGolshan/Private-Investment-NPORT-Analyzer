@@ -324,3 +324,23 @@ test('X-Ray: a private row filed below $0 counts as $0 in every total and still 
   assert.equal(x.privateHoldings.find(h => h.rowKey === h0.rowKey).marketValue, -500000);
   copy.close();
 });
+
+// UI review 2026-12-28: a fund page named no manager. Its own warehouse, since
+// the shared fixture has no advisers.
+test('API: a fund names its managers (advisers, not sub-advisers), and an unmapped fund an empty list', async () => {
+  const own = openFixtureWarehouse(path.join(__dirname, 'fixtures', 'fund', 'warehouse.json.gz')).db;
+  rebuildFundNames(own);
+  own.exec(`
+    INSERT INTO managers (id, name) VALUES (901, 'Adviser One'), (902, 'Sub Two');
+    INSERT INTO manager_advisers (manager_id, file_num) VALUES (901, '801-1'), (902, '801-2');
+    INSERT INTO fund_advisers (fund_key, file_num, role, source_accession, ncen_filing_date) VALUES
+      ('${GFA}', '801-1', 'adviser', 'x', '2026-01-01'), ('${GFA}', '801-2', 'subadviser', 'x', '2026-01-01');`);
+  const a = express();
+  a.use(
+    '/api',
+    warehouseRouter(() => own)
+  );
+  const f = (await request(a).get(`/api/funds/${GFA}`).expect(200)).body.fund;
+  assert.deepEqual(f.firms, [{ id: 901, name: 'Adviser One' }]);
+  assert.deepEqual((await request(a).get('/api/funds/S000007191').expect(200)).body.fund.firms, []);
+});

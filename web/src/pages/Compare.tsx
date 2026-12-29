@@ -5,7 +5,7 @@ import { qs, useApi } from '../api/client';
 import type { Compare as Answer, Freshness, UnifiedHit } from '../api/types';
 import { escapeHtml, companyPath, firmPath, fundPath, money, moneyC, moneyDelta, tone } from '../lib/format';
 import { ScopeBar } from '../scope/ScopeBar';
-import { useScope, useSetParams, windowOf } from '../scope/scope';
+import { useCarry, useScope, useSetParams, windowOf } from '../scope/scope';
 import { Badge, Card, Empty, ErrorBox, Loading, Segmented } from '../ui/bits';
 import { Chart } from '../ui/Chart';
 import { DataTable, type Column } from '../ui/DataTable';
@@ -49,6 +49,7 @@ export default function Compare() {
   const [cleared, setCleared] = useState<{ keys: string[]; rows: Rows } | null>(null);
   usePageTitle(PAGE_TITLES.compare);
   const [scope] = useScope();
+  const carry = useCarry();
   const loc = useLocation();
   const setParams = useSetParams();
   const sp = new URLSearchParams(loc.url.includes('?') ? loc.url.slice(loc.url.indexOf('?') + 1) : '');
@@ -133,7 +134,7 @@ export default function Compare() {
         value: r => r.label,
         render: r =>
           r.status.state === 'live' ? (
-            <a href={hrefOf(rows, r)}>{r.label}</a>
+            <a href={carry(hrefOf(rows, r))}>{r.label}</a>
           ) : (
             <span>
               {r.label ?? String(r.key)} <Badge tone="warn">{STATE_LABEL[r.status.state]}</Badge>

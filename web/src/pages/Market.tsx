@@ -5,7 +5,7 @@ import { qs, useApi } from '../api/client';
 import type { Envelope, Freshness, TopCompanies } from '../api/types';
 import { companyPath, longDate, moneyC, num } from '../lib/format';
 import { ScopeBar } from '../scope/ScopeBar';
-import { useParam, useScope } from '../scope/scope';
+import { useCarry, useParam, useScope } from '../scope/scope';
 import { Card, Empty, ErrorBox, Kpi, Loading, TabPanel, Tabs } from '../ui/bits';
 import { CategoryBadge, CategorySwitch, useCategoryFilter } from '../ui/Category';
 import { KnownSwitch, knownNote, useKnown } from '../ui/Known';
@@ -19,16 +19,20 @@ import { Term } from '../ui/Term';
 import { industryColumn, SectorFilter, useSectorFilter } from '../ui/SectorFilter';
 
 type Row = TopCompanies['results'][number];
+// Every company, so the filter box and the export cover the count above them; the
+// list stopped at 300 of 1,317 without saying so (UI review 2026-12-28).
+const MARKET_LIMIT = 5000;
 
 function Top() {
   const [scope] = useScope();
+  const carry = useCarry();
   const fresh = useApi<Freshness>('/api/freshness');
   const cat = useCategoryFilter();
   const known = useKnown(scope.asof);
   const group = useSectorFilter();
   const unreviewed = useApi<Envelope & { stats: WarehouseStats }>('/api/stats').data?.stats.unreviewed;
   const top = useApi<TopCompanies>(
-    `/api/market/top${qs({ date: scope.asof, limit: 300, category: cat.category, known: known.on, ...group.params })}`
+    `/api/market/top${qs({ date: scope.asof, limit: MARKET_LIMIT, category: cat.category, known: known.on, ...group.params })}`
   );
   const noun = cat.all ? 'private holdings' : 'private companies';
   const d = top.data;
@@ -79,8 +83,7 @@ function Top() {
       value: r => r.name,
       render: r => (
         <span>
-          <a href={companyPath(r.companyId, r.name) + (scope.asof ? `?asof=${scope.asof}` : '')}>{r.name}</a>{' '}
-          <CategoryBadge category={r.category} />
+          <a href={carry(companyPath(r.companyId, r.name))}>{r.name}</a> <CategoryBadge category={r.category} />
         </span>
       ),
       exportAs: [
@@ -88,7 +91,7 @@ function Top() {
         { header: 'Category', value: r => r.category },
       ],
     },
-    industryColumn<Row>(),
+    industryColumn<Row>(carry),
     { id: 'funds', header: 'Funds', value: r => r.funds, num: true },
     { id: 'value', header: 'Value', value: r => r.value, num: true, render: r => moneyC(r.value) },
     {
@@ -168,6 +171,7 @@ function Top() {
                 source={d}
                 columns={columns}
                 rows={d.results}
+                total={d.companies}
                 rowKey={r => String(r.companyId)}
                 sort={{ id: 'value', desc: true }}
                 exportName={`private-${cat.all ? 'holdings' : 'companies'}-${scope.asof || 'latest'}${d.knownAsOf ? '-known' : ''}`}
@@ -237,7 +241,7 @@ export default function Market() {
 // (the same URL, so one request): never a number written into the copy
 // (review 2026-10-15 W4).
 function ProofLine() {
-  const d = useApi<TopCompanies>(`/api/market/top${qs({ limit: 300, category: 'company' })}`).data;
+  const d = useApi<TopCompanies>(`/api/market/top${qs({ limit: MARKET_LIMIT, category: 'company' })}`).data;
   if (!d) return null;
   return (
     <p class="small muted proof">

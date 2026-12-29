@@ -1,8 +1,9 @@
+import { Fragment } from 'preact';
 import { useRoute } from 'preact-iso';
 import { useApi } from '../../api/client';
 import type { ChangeEvent, Envelope, Freshness, FundFilings, FundInfo } from '../../api/types';
-import { longDate, moneyC, num } from '../../lib/format';
-import { useParam } from '../../scope/scope';
+import { firmPath, longDate, moneyC, num } from '../../lib/format';
+import { useCarry, useParam } from '../../scope/scope';
 import { Badge, Card, ErrorBox, FilingRef, isNotFound, Kpi, Loading, TabPanel, Tabs, WatchButton } from '../../ui/bits';
 import NotFound from '../NotFound';
 import { ChangesTable } from '../../ui/ChangesTable';
@@ -35,6 +36,7 @@ export default function Fund() {
   const { params } = useRoute();
   const key = String(params.key ?? '');
   const [tab, setTab] = useParam('tab');
+  const carry = useCarry();
   const current = TABS.some(t => t.id === tab) ? tab : 'overview';
   const fresh = useApi<Freshness>('/api/freshness');
   const f = useApi<FundFilings>(`/api/funds/${encodeURIComponent(key)}`);
@@ -58,6 +60,17 @@ export default function Fund() {
               <h1>{name}</h1>
               <div class="row wrap" style={{ marginTop: '6px' }}>
                 {d.fund.registrant !== d.fund.seriesName && <span class="muted">{d.fund.registrant}</span>}
+                <span>
+                  <span class="muted">{d.fund.firms.length > 1 ? 'Managers' : 'Manager'}:</span>{' '}
+                  {d.fund.firms.length
+                    ? d.fund.firms.map((m, i) => (
+                        <Fragment key={m.id}>
+                          {i > 0 && ', '}
+                          <a href={carry(firmPath(m.id))}>{m.name}</a>
+                        </Fragment>
+                      ))
+                    : 'not known (no Form N-CEN adviser)'}
+                </span>
                 <span class="muted small">
                   SEC series ID <span class="mono">{d.fund.fundKey}</span>
                 </span>

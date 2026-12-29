@@ -41,6 +41,10 @@ export function ScopeBar({
     if (m === 'range') setScope({ from: scope.from || addYears(end, -1), to: scope.to || end, asof: '' });
     else setScope({ from: '', to: '', asof: scope.to || '' });
   };
+  // One end alone is not a range and was dropped without a word (UI review
+  // 2026-12-28): the other end takes the newest date, or the year before.
+  const setFrom = (from: string) => setScope({ from, to: from ? scope.to || scope.asof || end : '', asof: '' });
+  const setTo = (to: string) => setScope({ from: to ? scope.from || addYears(to, -1) : '', to, asof: '' });
   const preset = (years: number | 'all') =>
     setScope({ from: years === 'all' ? FIRST_DATE : addYears(end, -years), to: end, asof: '' });
   const isPreset = (years: number | 'all') =>
@@ -48,6 +52,10 @@ export function ScopeBar({
 
   const on = new Set(supports.filters ?? []);
   const chips: { label: string; clear: Partial<Scope> }[] = [
+    // a range view reads up to a date picked on an as-of view: say so, and let it go
+    ...(supports.range && !supports.asof && !range && scope.asof
+      ? [{ label: `Up to ${longDate(scope.asof)}`, clear: { asof: '' } }]
+      : []),
     ...(on.has('firm')
       ? scope.firms.map(id => ({ label: `Firm: ${firmName(id)}`, clear: { firms: scope.firms.filter(f => f !== id) } }))
       : []),
@@ -90,7 +98,7 @@ export function ScopeBar({
             min={FIRST_DATE}
             max={scope.to || end}
             value={scope.from}
-            onChange={e => setScope({ from: (e.target as HTMLInputElement).value })}
+            onChange={e => setFrom((e.target as HTMLInputElement).value)}
           />
           <span class="muted">→</span>
           <input
@@ -100,7 +108,7 @@ export function ScopeBar({
             min={scope.from || FIRST_DATE}
             max={end}
             value={scope.to}
-            onChange={e => setScope({ to: (e.target as HTMLInputElement).value })}
+            onChange={e => setTo((e.target as HTMLInputElement).value)}
           />
           <div class="seg" role="group" aria-label="Range presets">
             {/* the preset in force shows as pressed (review 2026-10-15 accessibility) */}

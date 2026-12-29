@@ -2,7 +2,7 @@ import { qs, useApi } from '../../api/client';
 import type { FilingRow, FilingRows } from '../../api/types';
 import { fundPath, money, moneyC, num, pctOfNav } from '../../lib/format';
 import { ScopeBar } from '../../scope/ScopeBar';
-import { isRange, scopeParams, useScope } from '../../scope/scope';
+import { useCarry, isRange, scopeParams, useScope } from '../../scope/scope';
 import { Badge, Card, ErrorBox, FilingRef, Kpi, Loading } from '../../ui/bits';
 import { DataTable, type Column } from '../../ui/DataTable';
 import { FilterPickers, useFilterOptions, type ViewProps } from './shared';
@@ -14,10 +14,11 @@ import { FilterPickers, useFilterOptions, type ViewProps } from './shared';
 
 export default function Filings({ base, sq, name, newest, openPosition }: ViewProps) {
   const [scope] = useScope();
+  const carry = useCarry();
   const opts = useFilterOptions(base, sq);
   const range = isRange(scope);
   const rows = useApi<FilingRows>(
-    `${base}/rows${qs({ from: range ? scope.from : '', to: range ? scope.to : '', ...sq, ...scopeParams(scope) })}`
+    `${base}/rows${qs({ from: range ? scope.from : '', to: scope.asof, ...sq, ...scopeParams(scope) })}`
   );
   const d = rows.data;
 
@@ -37,7 +38,7 @@ export default function Filings({ base, sq, name, newest, openPosition }: ViewPr
       id: 'fund',
       header: 'Fund',
       value: r => r.seriesName || r.registrant,
-      render: r => <a href={fundPath(r.fundKey)}>{r.seriesName || r.registrant}</a>,
+      render: r => <a href={carry(fundPath(r.fundKey))}>{r.seriesName || r.registrant}</a>,
       exportAs: [
         { header: 'Fund key', value: r => r.fundKey },
         { header: 'Registrant', value: r => r.registrant },

@@ -44,6 +44,8 @@ interface Props<T> {
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T, i: number) => string;
+  /** How many rows there are in all, when `rows` is only part of them: the count and the filter say so. */
+  total?: number;
   sort?: { id: string; desc?: boolean };
   group?: Group<T>;
   /** The total row, computed from the rows shown (after the filter box). */
@@ -226,6 +228,7 @@ export function DataTable<T>(p: Props<T>) {
   }
 
   const totals = p.totals?.(rows);
+  const partial = p.total != null && p.total > p.rows.length;
   const showToolbar = p.exportName || p.filterPlaceholder || p.toolbar;
   return (
     <div>
@@ -245,7 +248,8 @@ export function DataTable<T>(p: Props<T>) {
           {p.toolbar}
           <span class="spacer" />
           <span class="muted small">
-            {rows.length.toLocaleString()} {rows.length === 1 ? 'row' : 'rows'}
+            {rows.length.toLocaleString()}
+            {partial ? ` of ${p.total!.toLocaleString()}` : ''} {rows.length === 1 && !partial ? 'row' : 'rows'}
           </span>
           {p.exportName && (
             <>
@@ -289,7 +293,9 @@ export function DataTable<T>(p: Props<T>) {
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={p.columns.length} class="empty">
-                  {p.empty ?? 'Nothing to show.'}
+                  {filter.trim() && p.rows.length > 0
+                    ? `No match for “${filter.trim()}” in the ${p.rows.length.toLocaleString()} rows ${partial ? `loaded here, of ${p.total!.toLocaleString()}` : 'of this table'}.`
+                    : (p.empty ?? 'Nothing to show.')}
                 </td>
               </tr>
             ) : (

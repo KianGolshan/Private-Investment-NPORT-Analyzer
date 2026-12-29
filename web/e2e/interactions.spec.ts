@@ -71,12 +71,31 @@ test('an Explore cell opens the filings behind it, and they add up to the cell',
   const cell = page.locator('main table .cell-link').filter({ hasText: /\$/ }).first();
   const text = (await cell.textContent())?.trim() ?? '';
   await cell.click();
-  const drill = page.locator('main .card').filter({ hasText: 'The legs sum to the cell' });
+  const drill = page.getByRole('dialog', { name: /^Filings behind the cell/ });
   await expect(drill).toBeVisible();
-  await expect(drill.locator('strong').first()).toHaveText(text);
+  await expect(drill).toContainText('The legs sum to the cell');
+  await expect(drill.locator('.drawer-body strong').first()).toHaveText(text);
   expect(await audit(page, errors)).toEqual([]);
   await drill.getByRole('button', { name: 'Close' }).click();
   await expect(drill).toHaveCount(0);
+});
+
+test('the mouse wheel over a chart scrolls the page and leaves the dates alone', async ({ page }) => {
+  await page.goto(`/company/${ids.company}`);
+  await settle(page);
+  await page.locator('main .chart').first().hover();
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect(page).not.toHaveURL(/from=/);
+});
+
+test('a link from a past date keeps the date', async ({ page }) => {
+  await page.goto('/?asof=2025-12-31');
+  await settle(page);
+  await page.locator('main table tbody a[href^="/company/"]').first().click();
+  await expect(page).toHaveURL(/\/company\/.*asof=2025-12-31/);
+  await settle(page);
+  await expect(page.locator('main')).toContainText('These tiles show the latest filings of all funds');
 });
 
 test('the watchlist adds and removes a company', async ({ page }) => {

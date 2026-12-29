@@ -4,7 +4,7 @@ import { qs, useApi } from '../../api/client';
 import type { Bridge, Pivot } from '../../api/types';
 import { companyPath, longDate, moneyC, moneyDelta, num, sectorPath, share, tone } from '../../lib/format';
 import { FIRST_DATE, ScopeBar } from '../../scope/ScopeBar';
-import { isRange, useParam, useScope, windowOf } from '../../scope/scope';
+import { isRange, lastEndOn, periodSpan, useCarry, useParam, useScope, windowOf } from '../../scope/scope';
 import { Card, Empty, ErrorBox, Loading, Segmented } from '../../ui/bits';
 import { BridgeView, PeriodEffects } from '../../ui/BridgeView';
 import { Chart } from '../../ui/Chart';
@@ -24,6 +24,7 @@ const TOP = 7;
 
 export function BookOverview({ who, name, newest }: { who: Who; name: string; newest: string | null }) {
   const [scope, setScope] = useScope();
+  const carry = useCarry();
   const [perParam, setPer] = useParam('per');
   const period = perParam === 'month' ? 'month' : 'quarter';
   const range = isRange(scope);
@@ -47,12 +48,9 @@ export function BookOverview({ who, name, newest }: { who: Who; name: string; ne
   const ends = useMemo(() => p?.periods.map(x => x.to) ?? [], [p]);
   const [i0, i1] = useMemo(() => {
     if (!ends.length) return [0, -1];
-    if (!range) return [0, ends.length - 1];
-    const a = ends.findIndex(d => d > scope.from);
-    let b = ends.findIndex(d => d > scope.to) - 1;
-    if (b < 0) b = ends.length - 1;
-    return [Math.max(0, a), b];
-  }, [ends, range, scope.from, scope.to]);
+    if (!range) return [0, scope.asof ? lastEndOn(ends, scope.asof) : ends.length - 1];
+    return periodSpan(ends, scope.from, scope.to);
+  }, [ends, range, scope.from, scope.to, scope.asof]);
 
   const onZoom = useCallback(
     (_p: unknown, chart: { getOption: () => unknown }) => {
@@ -92,10 +90,7 @@ export function BookOverview({ who, name, newest }: { who: Who; name: string; ne
           { type: 'value', ...b.yAxisDefaults, axisLabel: { ...b.yAxisDefaults.axisLabel, formatter: moneyC } },
           { type: 'value', ...b.yAxisDefaults, splitLine: { show: false }, minInterval: 1 },
         ],
-        dataZoom: [
-          { type: 'slider', startValue: i0, endValue: i1, height: 22, bottom: 6 },
-          { type: 'inside', startValue: i0, endValue: i1 },
-        ],
+        dataZoom: [{ type: 'slider', startValue: i0, endValue: i1, height: 22, bottom: 6 }],
         series: [
           ...stacked.map((s, i) => ({
             name: s.name,
@@ -144,7 +139,7 @@ export function BookOverview({ who, name, newest }: { who: Who; name: string; ne
       id: 'label',
       header: 'Company',
       value: r => r.label,
-      render: r => <a href={companyPath(Number(r.key), r.label) + firmQ}>{r.label}</a>,
+      render: r => <a href={carry(companyPath(Number(r.key), r.label) + firmQ)}>{r.label}</a>,
       wrap: true,
     },
     { id: 'start', header: 'Value at start', value: startOf, num: true, render: r => moneyC(startOf(r)) },
@@ -202,7 +197,7 @@ export function BookOverview({ who, name, newest }: { who: Who; name: string; ne
           title={`Private book by company at each ${period} end`}
           actions={
             <span class="muted small">
-              as of each period end, each fund at its own mark date · drag to set the range
+              as of each period end, each fund at its own mark date · drag the slider to set the range
             </span>
           }
         >
@@ -215,7 +210,8 @@ export function BookOverview({ who, name, newest }: { who: Who; name: string; ne
       )}
       {!range && (
         <span class="muted small">
-          The bridge covers the year to the newest mark date; drag the chart or pick a range.
+          The bridge covers the year to {scope.asof ? longDate(scope.asof) : 'the newest mark date'}; drag the slider or
+          pick a range.
         </span>
       )}
       {bridge.data && <BridgeView bridge={bridge.data} name={name} />}
@@ -251,6 +247,7 @@ export function BookOverview({ who, name, newest }: { who: Who; name: string; ne
 // The book by sector over the window: held at each end, and what changed it.
 function SectorMix({ pivot, name }: { pivot: Pivot; name: string }) {
   type Row = Pivot['results'][number];
+  const carry = useCarry();
   const sumOf = (xs: number[]) => xs.reduce((t, v) => t + v, 0);
   const endOf = (r: Pivot['total'] | Row) => r.value[r.value.length - 1] ?? 0;
   const total = endOf(pivot.total);
@@ -264,7 +261,7 @@ function SectorMix({ pivot, name }: { pivot: Pivot; name: string }) {
             id: 'label',
             header: 'Sector',
             value: r => r.label,
-            render: r => <a href={sectorPath('sector', String(r.key))}>{r.label}</a>,
+            render: r => <a href={carry(sectorPath('sector', String(r.key)))}>{r.label}</a>,
             exportAs: [{ header: 'Code', value: r => r.key }],
           },
           { id: 'start', header: 'Start', value: r => r.startValue, num: true, render: r => moneyC(r.startValue) },

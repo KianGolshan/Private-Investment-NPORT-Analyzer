@@ -3,7 +3,7 @@ import { qs, useApi } from '../../api/client';
 import type { Freshness, NewlyReported as Answer } from '../../api/types';
 import { companyPath, fundPath, longDate, moneyC, num } from '../../lib/format';
 import { ScopeBar } from '../../scope/ScopeBar';
-import { useScope, windowOf } from '../../scope/scope';
+import { useCarry, useScope, windowOf } from '../../scope/scope';
 import { Badge, Card, ErrorBox, FilingRef, Kpi, Loading } from '../../ui/bits';
 import { CategoryBadge, CategorySwitch, useCategoryFilter } from '../../ui/Category';
 import { industryColumn, SectorFilter, useSectorFilter } from '../../ui/SectorFilter';
@@ -18,6 +18,7 @@ type Row = Answer['results'][number];
 
 export default function NewlyReported() {
   const [scope] = useScope();
+  const carry = useCarry();
   const fresh = useApi<Freshness>('/api/freshness');
   const newest = fresh.data?.newestReportDate ?? null;
   const { from, to } = windowOf(scope, newest, 1);
@@ -33,8 +34,8 @@ export default function NewlyReported() {
       value: r => r.name,
       render: r => (
         <span>
-          <a href={companyPath(r.companyId, r.name)}>{r.name}</a> {r.tracked && <Badge tone="accent">Tracked</Badge>}{' '}
-          <CategoryBadge category={r.category} />
+          <a href={carry(companyPath(r.companyId, r.name))}>{r.name}</a>{' '}
+          {r.tracked && <Badge tone="accent">Tracked</Badge>} <CategoryBadge category={r.category} />
         </span>
       ),
       exportAs: [
@@ -43,7 +44,7 @@ export default function NewlyReported() {
       ],
       wrap: true,
     },
-    industryColumn<Row>(),
+    industryColumn<Row>(carry),
     {
       id: 'first',
       header: 'First mark date',
@@ -57,7 +58,7 @@ export default function NewlyReported() {
       value: r => r.firstFundLabel ?? r.firstFund,
       render: r => (
         <span>
-          <a href={fundPath(r.firstFund)}>{r.firstFundLabel ?? r.firstFund}</a>
+          <a href={carry(fundPath(r.firstFund))}>{r.firstFundLabel ?? r.firstFund}</a>
           {r.firstFunds > 1 && <span class="muted"> and {r.firstFunds - 1} more</span>}
         </span>
       ),

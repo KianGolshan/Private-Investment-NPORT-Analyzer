@@ -1,3 +1,4 @@
+import { useCallback } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 
 // The global scope: one date (as of D) or a range (from..to), plus filters by
@@ -61,6 +62,42 @@ export function windowOf(s: Scope, newest: string | null, years: number) {
   return { from: to ? addYears(to, -years) : '', to };
 }
 
+/** The last period that ends on or before a date (0 when none does, -1 without periods). */
+export const lastEndOn = (ends: string[], date: string) => {
+  const after = ends.findIndex(d => d > date);
+  return after < 0 ? ends.length - 1 : Math.max(0, after - 1);
+};
+
+/** The first and last period of a range (mark dates after `from`, through `to`); never last before first. */
+export function periodSpan(ends: string[], from: string, to: string): [number, number] {
+  const last = lastEndOn(ends, to);
+  const first = ends.findIndex(d => d > from);
+  return [first < 0 ? Math.max(0, last) : Math.min(Math.max(0, last), first), last];
+}
+
+/**
+ * A link to a company, fund, firm or sector that keeps the date being read, so
+ * a click never swaps a past date for today's numbers (UI review 2026-12-28).
+ * A company page also keeps the firm and fund filters, which it applies and
+ * shows as chips. What the link already says wins.
+ */
+export function carry(href: string, s: Scope, opts: { filters?: boolean } = {}): string {
+  const [path = '', query = ''] = href.split('?');
+  const sp = new URLSearchParams(query);
+  if (!['asof', 'from', 'to'].some(k => sp.has(k))) {
+    if (isRange(s)) {
+      sp.set('from', s.from);
+      sp.set('to', s.to);
+    } else if (s.asof) sp.set('asof', s.asof);
+  }
+  if (opts.filters !== false && /^\/(company|name)\//.test(path)) {
+    if (!sp.has('firm')) s.firms.forEach(f => sp.append('firm', String(f)));
+    if (!sp.has('fund')) s.funds.forEach(f => sp.append('fund', f));
+  }
+  const q = sp.toString();
+  return q ? `${path}?${q}` : path;
+}
+
 /** Scope as URL params, merged over the URL's other params (e.g. a page's tab). */
 export function scopeQuery(s: Scope, others: URLSearchParams = new URLSearchParams()): string {
   const sp = new URLSearchParams(others);
@@ -81,17 +118,38 @@ export function hasFilters(s: Scope): boolean {
   return s.firms.length + s.funds.length + s.classes.length > 0 || !!s.kind;
 }
 
+/**
+ * The scope a page reads: a range also gives as-of views a date, its end, so a
+ * range ending in 2025 never shows today's holders on the next tab.
+ */
+export const viewScope = (raw: Scope): Scope => (isRange(raw) ? { ...raw, asof: raw.to } : raw);
+
+/** The scope after a change: a date picked on an as-of view replaces the range. */
+export function patchScope(raw: Scope, patch: Partial<Scope>): Scope {
+  const next = { ...raw, ...patch };
+  if (patch.asof !== undefined && patch.from === undefined && patch.to === undefined) next.from = next.to = '';
+  return next;
+}
+
+const searchOf = (url: string | undefined) => (url?.includes('?') ? url.slice(url.indexOf('?')) : '');
+
+/** carry() bound to the scope in the URL. */
+export function useCarry(): (href: string, opts?: { filters?: boolean }) => string {
+  const search = searchOf(useLocation().url);
+  return useCallback((href, opts) => carry(href, parseScope(search), opts), [search]);
+}
+
 /** The current scope and a setter that pushes a new URL (Back undoes it). */
 export function useScope(): [Scope, (patch: Partial<Scope>, opts?: { replace?: boolean }) => void] {
   const loc = useLocation();
   const search = loc.url.includes('?') ? loc.url.slice(loc.url.indexOf('?')) : '';
-  const scope = parseScope(search);
+  const raw = parseScope(search);
   const set = (patch: Partial<Scope>, opts: { replace?: boolean } = {}) => {
-    const next = { ...scope, ...patch };
+    const next = patchScope(raw, patch);
     const others = new URLSearchParams(search.slice(1));
     loc.route(loc.path + scopeQuery(next, others), opts.replace);
   };
-  return [scope, set];
+  return [viewScope(raw), set];
 }
 
 /** A URL param other than the scope (e.g. ?tab=), read and set the same way. */

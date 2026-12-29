@@ -9,6 +9,7 @@ import { density, themePref, type ThemePref } from './lib/prefs';
 import { longDate } from './lib/format';
 import { reloadOnce, watchBuild, withReload } from './lib/notices';
 import { onGeneration } from './api/client';
+import { useCarry } from './scope/scope';
 
 // A page whose code chunk is gone after a deploy reloads once (lib/notices.ts).
 const Market = lazy(withReload(() => import('./pages/Market')));
@@ -47,8 +48,12 @@ const MORE = [
   { href: '/status', label: 'Status' },
 ];
 
+// The views that read a date keep the one in use; What's new has its own dates.
+const DATED = new Set(['/', '/firms', '/sectors', '/explore', '/compare', '/watchlist']);
+
 function Sidebar() {
   const { path } = useLocation();
+  const carry = useCarry();
   return (
     <aside class="sidebar">
       <a class="brandmark" href="/" style={{ textDecoration: 'none' }}>
@@ -68,7 +73,11 @@ function Sidebar() {
       <nav class="nav" aria-label="Main">
         <div class="nav-section">Data</div>
         {NAV.map(n => (
-          <a key={n.href} href={n.href} aria-current={n.match(path) ? 'page' : undefined}>
+          <a
+            key={n.href}
+            href={DATED.has(n.href) ? carry(n.href) : n.href}
+            aria-current={n.match(path) ? 'page' : undefined}
+          >
             {n.label}
           </a>
         ))}
@@ -88,10 +97,15 @@ function Sidebar() {
 
 function MobileNav() {
   const { path } = useLocation();
+  const carry = useCarry();
   return (
     <nav class="mobile-nav" aria-label="Main">
       {NAV.map(n => (
-        <a key={n.href} href={n.href} aria-current={n.match(path) ? 'page' : undefined}>
+        <a
+          key={n.href}
+          href={DATED.has(n.href) ? carry(n.href) : n.href}
+          aria-current={n.match(path) ? 'page' : undefined}
+        >
           {n.label}
         </a>
       ))}

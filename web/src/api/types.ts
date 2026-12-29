@@ -476,7 +476,8 @@ export interface FundInfo {
 }
 
 export interface FundFilings extends Envelope {
-  fund: FundInfo;
+  /** firms: its advisers by its latest N-CEN (not sub-advisers), as on every holders list. */
+  fund: FundInfo & { firms: FirmRef[] };
   filings: {
     accession: string;
     reportDate: string;

@@ -141,6 +141,20 @@ test('the API reports the newest private mark beside the newest report date', as
   assert.ok(top.newestMark <= f.newestPrivateMark);
 });
 
+test('Market can ask for every company: 5,000 rows, where the cap was 1,000 of 1,317 (UI review 2026-12-28)', async t => {
+  const asked = [];
+  const real = market.topCompanies;
+  t.mock.method(market, 'topCompanies', (d, o) => {
+    asked.push(o.limit);
+    return real(d, o);
+  });
+  const all = (await request(app).get('/api/market/top?limit=5000').expect(200)).body;
+  await request(app).get('/api/market/top?limit=999999').expect(200);
+  await request(app).get('/api/market/top').expect(200);
+  assert.deepEqual(asked, [5000, 5000, 100]);
+  assert.equal(all.results.length, all.companies);
+});
+
 test('Movers and Newly reported filter the same way', () => {
   const all = analysis.movers(db, { limit: 100 });
   const ops = analysis.movers(db, { limit: 100, categories: ['company'] });
