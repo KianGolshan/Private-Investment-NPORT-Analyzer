@@ -7,6 +7,8 @@ As You Go, DuckDNS, HTTPS from Caddy, nightly SEC refresh, auto-deploy of every 
 (`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). The [backlog review](reviews/2026-12-28-backlog.md) (49 new companies, 28 links, generation 120 locally) is merged (PR #71). The seven UI fixes are merged (PR #72). Market's mark columns and the Funds page are merged (PR #73). Explore by sector is on branch `explore-by-sector`, not merged. Waiting on
 the user: the Oracle security-list rule for SSH (DEPLOY.md 1A.6). Not started or deferred by choice: P7 (MCP server),
 P8's 30-night checkpoint. Next: the user's instructions.
+**The live site still runs PR #70's build (`252fc89`)**: the deploys of #71 to #73 rolled back on out-of-date goldens in
+`scripts/smoke.js`, fixed on branch `explore-by-sector` (F87); check `/readyz` after the merge.
 
 ## Phase tracker
 

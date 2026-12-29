@@ -82,6 +82,10 @@ Data traps are in [DATA-QUALITY.md](DATA-QUALITY.md). Numbers are stable: code a
     (docs/UI-COVERAGE.md); its first run found eight faults, from an empty chart to a date dropped between tabs.
     Run it on the full warehouse too: the golden fixture is too small to show most odd charts, and too small to
     hide some (2026-10-21).
+44. A correct data change can block every deploy. The backlog review (PR #71) linked two Fundrise vehicles to Anthropic;
+    the deploy's smoke check still expected the old totals, so #71, #72 and #73 each rolled back, and nobody was told
+    (F87). After a review import, run `node scripts/smoke.js http://127.0.0.1:<port>` on the new generation, and after a
+    merge check the live build (`/readyz`, `build`), not only CI.
 
 ## Running jobs
 
