@@ -591,6 +591,8 @@ export interface Pivot extends Envelope, ScopeEcho {
   additive?: boolean;
   taxonomyVersion?: string;
   period: 'month' | 'quarter' | 'year';
+  /** Set when one sector, industry or theme narrows the answer. */
+  group?: { level: SectorLevel; key: string };
   from: string;
   to: string;
   label: string;
@@ -1022,6 +1024,8 @@ export interface Drill extends Envelope, ScopeEcho {
   key: string | number | null;
   rowLabel: string;
   metric: PivotMetric;
+  /** Set when one sector, industry or theme narrows the answer. */
+  group?: { level: SectorLevel; key: string };
   from: string;
   to: string;
   tracked?: boolean;
