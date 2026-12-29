@@ -9,6 +9,13 @@ describe('format', () => {
     expect(moneyDelta(150_000_000)).toBe('+$150.0M');
     expect(moneyDelta(0)).toBe('$0');
     expect(moneyC(null)).toBe('—');
+    // no sign on an amount that rounds to $0 (audit 2026-12-28)
+    for (const v of [0.3, -0.3, 0.49, -0.49]) {
+      expect(moneyC(v)).toBe('$0');
+      expect(moneyDelta(v)).toBe('$0');
+    }
+    expect(moneyDelta(0.6)).toBe('+$1');
+    expect(moneyDelta(-0.6)).toBe('−$1');
   });
   it('compact money picks the unit after rounding (review 2026-10-15 T3)', () => {
     // seen live as "+$1000.0K" (Krane on Anthropic, Candid Therapeutics on Capital Group)

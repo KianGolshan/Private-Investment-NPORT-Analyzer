@@ -16,7 +16,7 @@ const { warehouseRouter } = require('../lib/api/warehouse');
 const { runJob, rollback, restoreBackup, publishedFile, jobState } = require('../lib/warehouse/job');
 const { backup, listBackups } = require('../lib/warehouse/backup');
 const { nightly, lastNightly } = require('../lib/warehouse/nightly');
-const { doctor } = require('../lib/warehouse/doctor');
+const { doctor, doctorStep } = require('../lib/warehouse/doctor');
 const company = require('../lib/services/company');
 
 test.afterEach(removeTmp);
@@ -315,6 +315,24 @@ test('doctor: the backup check says when there is none, when it is behind, and w
   assert.match(check().detail, /behind the published generation/);
   // a behind backup still warns when the disk is accepted
   assert.equal(doctor(dbPath, { ...opts, backupLocalOk: true }).checks.find(c => c.name === 'backup').status, 'warn');
+});
+
+test('doctor: a release that failed to deploy is a warning that pages, until one succeeds', async () => {
+  const { dbPath } = tmpWarehouse();
+  await runJob('curation', () => ({}), { dbPath });
+  const run = () => doctor(dbPath, { tmp: tmpDir('doctor-tmp'), processes: () => [], backups: tmpDir('no-backups') });
+  const deploy = r => r.checks.find(c => c.name === 'deploy');
+  assert.equal(deploy(run()), undefined);
+  const flag = path.join(path.dirname(dbPath), 'autodeploy-failed-production');
+  fs.writeFileSync(flag, '116b27700aabbccddeeff00112233445566778899\n');
+  const failed = run();
+  assert.equal(deploy(failed).status, 'warn');
+  assert.match(deploy(failed).detail, /^the deploy of 116b27700aab failed on .* the site serves an older release/);
+  assert.equal(doctorStep({ ok: true, checks: [deploy(failed)] }).alert, true);
+  fs.writeFileSync(flag, ''); // half-written
+  assert.match(deploy(run()).detail, /^the deploy of a commit failed/);
+  fs.rmSync(flag);
+  assert.equal(deploy(run()), undefined);
 });
 
 test('doctor (review L8): a pending security reboot is ok for a day, a warning after two', async () => {
@@ -631,7 +649,6 @@ test('openDaysSince: EDGAR business days, not calendar days (holidays and weeken
 });
 
 test('doctorStep: names waiting for review never page; anything else not ok does', () => {
-  const { doctor, doctorStep } = require('../lib/warehouse/doctor');
   const c = (name, status, more) => ({ name, status, detail: 'x', ...more });
   const review = c('unresolved', 'warn', { alert: false });
   const step = (...checks) => doctorStep({ ok: !checks.some(x => x.status === 'fail'), checks });

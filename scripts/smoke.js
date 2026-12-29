@@ -46,6 +46,31 @@ const TIMEOUT_MS = 30000;
 
 const round = (v, places) => Math.round(v * 10 ** places) / 10 ** places;
 
+// The goldens a warehouse no longer meets, as lines to print. The review import calls it
+// on the generation it published: a name linked to one of these companies moves its
+// golden, and the deploy's smoke check then rolls every release back (LESSONS 44).
+// A company the warehouse does not hold on the date is skipped (a test fixture).
+function goldenDrift(db, goldens = GOLDENS) {
+  const { exposureAsOf } = require('../lib/analytics/asof');
+  const out = [];
+  for (const g of goldens) {
+    const url = new URL(g.path, 'http://x');
+    const e = exposureAsOf(db, {
+      companyId: Number(url.pathname.split('/')[3]),
+      date: url.searchParams.get('date'),
+      knownAsOf: url.searchParams.get('knownAsOf') || undefined,
+    });
+    if (!e.funds) continue;
+    const billions = g.billions && round(e.total / 1e9, g.billions[1]);
+    if (e.funds !== g.funds || (g.billions && billions !== g.billions[0]))
+      out.push(
+        `${g.name}: now ${e.funds} funds${g.billions ? ` / $${billions}B` : ''}, ` +
+          `golden ${g.funds}${g.billions ? ` / $${g.billions[0]}B` : ''}`
+      );
+  }
+  return out;
+}
+
 // fetchImpl: injected by tests. publicSite: the URL is the public deployment
 // (public mode on); false for a local or development server.
 // goldens: false skips the golden numbers (a test warehouse, deploy/test/drill.sh).
@@ -161,4 +186,4 @@ if (require.main === module)
     process.exitCode = 1;
   });
 
-module.exports = { runSmoke, GOLDENS };
+module.exports = { runSmoke, goldenDrift, GOLDENS };

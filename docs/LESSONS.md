@@ -85,7 +85,12 @@ Data traps are in [DATA-QUALITY.md](DATA-QUALITY.md). Numbers are stable: code a
 44. A correct data change can block every deploy. The backlog review (PR #71) linked two Fundrise vehicles to Anthropic;
     the deploy's smoke check still expected the old totals, so #71, #72 and #73 each rolled back, and nobody was told
     (F87). After a review import, run `node scripts/smoke.js http://127.0.0.1:<port>` on the new generation, and after a
-    merge check the live build (`/readyz`, `build`), not only CI.
+    merge check the live build (`/readyz`, `build`), not only CI. Since the full audit the import prints the numbers it
+    moved, and the doctor warns while the newest deploy is a failed one.
+45. A passing test can test something else. The "dropped connection" test passed by waiting out a 60 s timeout, because nock
+    never delivers a plain object as an error. A test much slower than its neighbours is a clue; breaking the code on
+    purpose is the proof (2026-12-28: 25 faults, two found real gaps).
+46. An event handler kept across renders must read the URL when it runs, not when it was made (`scope.ts` `currentSearch`).
 
 ## Running jobs
 

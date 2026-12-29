@@ -24,7 +24,7 @@ const CWD = process.cwd();
 process.chdir(tmpDir('ro'));
 const app = require('../server');
 process.chdir(CWD);
-const { runSmoke } = require('../scripts/smoke');
+const { runSmoke, goldenDrift } = require('../scripts/smoke');
 
 test.beforeEach(() => {
   nock.cleanAll();
@@ -142,4 +142,29 @@ test('smoke: the safety checks pass here; missing goldens and readiness fail the
   });
   assert.equal(down.ok, false);
   assert.ok(down.checks.every(c => !c.ok && /ECONNREFUSED/.test(c.detail)));
+});
+
+// LESSONS 44: a review that links a name to a golden company blocked three deploys.
+test('smoke: goldenDrift names the goldens a warehouse no longer meets, as the API answers them', async () => {
+  const { goldenWarehouse } = require('./helpers/warehouseApp');
+  const { db, app: api, idOf } = goldenWarehouse();
+  const path = `/api/companies/${idOf('Anthropic')}/exposure?date=2026-03-31`;
+  const { body } = await request(api).get(path).expect(200);
+  const met = { name: 'met', path, funds: body.funds, billions: [Number((body.total / 1e9).toFixed(3)), 3] };
+  assert.ok(met.funds > 1);
+  assert.deepEqual(goldenDrift(db, [met]), []);
+  const known = `${path}&knownAsOf=2026-03-31`;
+  const { body: k } = await request(api).get(known).expect(200);
+  assert.notEqual(k.funds, body.funds, 'the known-by-date golden asks a different question');
+  const moved = goldenDrift(db, [
+    { ...met, name: 'funds', funds: met.funds - 1 },
+    { ...met, name: 'value', billions: [met.billions[0] + 1, 3] },
+    { name: 'known', path: known, funds: body.funds },
+    { name: 'not held then', path: path.replace('2026-03-31', '2019-01-31'), funds: 5 },
+  ]);
+  assert.deepEqual(
+    moved.map(x => x.split(':')[0]),
+    k.funds ? ['funds', 'value', 'known'] : ['funds', 'value']
+  );
+  assert.match(moved[0], new RegExp(`now ${met.funds} funds / \\$.*golden ${met.funds - 1} /`));
 });

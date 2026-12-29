@@ -238,6 +238,11 @@ th.num {
   font: inherit;
   text-align: left;
 }
+.search-trigger > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .search-trigger:hover {
   border-color: var(--border-strong);
 }

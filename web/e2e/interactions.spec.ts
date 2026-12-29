@@ -80,6 +80,26 @@ test('an Explore cell opens the filings behind it, and they add up to the cell',
   await expect(drill).toHaveCount(0);
 });
 
+test('a heatmap cell opens the metric on screen, after the metric changed', async ({ page }) => {
+  await page.goto('/explore?rows=company');
+  await settle(page);
+  await page.getByLabel('Metric').selectOption('markEffect');
+  await expect(page).toHaveURL(/metric=markEffect/);
+  await settle(page);
+  const chart = page.locator('main .chart').first();
+  await chart.scrollIntoViewIfNeeded();
+  const at = await chart.evaluate(el => {
+    /* eslint-disable-next-line @typescript-eslint/no-explicit-any -- ECharts instance put there by ui/Chart.tsx */
+    const c = (el as any).__chart;
+    const [x, y] = c.getOption().series[0].data[0];
+    const [px, py] = c.convertToPixel({ seriesIndex: 0 }, [x, y]);
+    return { x: px, y: py };
+  });
+  await chart.click({ position: at });
+  await expect(page.getByRole('dialog', { name: /^Filings behind the cell: .* · From marks · / })).toBeVisible();
+  await expect(page).toHaveURL(/metric=markEffect.*dk=/);
+});
+
 test('the mouse wheel over a chart scrolls the page and leaves the dates alone', async ({ page }) => {
   await page.goto(`/company/${ids.company}`);
   await settle(page);
