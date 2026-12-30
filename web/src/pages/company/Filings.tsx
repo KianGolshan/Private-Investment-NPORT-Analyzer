@@ -1,7 +1,7 @@
 import { qs, useApi } from '../../api/client';
 import type { FilingRow, FilingRows } from '../../api/types';
 import { fundPath, money, moneyC, num, pctOfNav } from '../../lib/format';
-import { ScopeBar } from '../../scope/ScopeBar';
+import { FIRST_DATE, ScopeBar } from '../../scope/ScopeBar';
 import { useCarry, isRange, scopeParams, useScope } from '../../scope/scope';
 import { Badge, Card, ErrorBox, FilingRef, Kpi, Loading } from '../../ui/bits';
 import { DataTable, type Column } from '../../ui/DataTable';
@@ -187,6 +187,7 @@ export default function Filings({ base, sq, name, newest, openPosition }: ViewPr
         <ScopeBar
           supports={{ range: true, asof: false, filters: ['firm', 'fund', 'class', 'kind'] }}
           newest={newest}
+          shown={{ from: FIRST_DATE, to: scope.asof || newest || '' }}
           fundName={opts.fundName}
         />
         <FilterPickers firms={opts.firms} classes={opts.classes} kinds={opts.indirect} />

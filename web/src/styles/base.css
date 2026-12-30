@@ -64,6 +64,11 @@ th.num {
 .small {
   font-size: var(--fs-sm);
 }
+/* a second, quieter line inside a table cell */
+.cell-note {
+  display: block;
+  white-space: nowrap;
+}
 .mono {
   font-family: var(--mono);
   font-size: var(--fs-sm);

@@ -355,6 +355,11 @@ export interface ClassesAsOf extends Envelope {
       median: number | null;
       low: number | null;
       high: number | null;
+      /** The most funds at one mark (within 0.5%), and that mark. */
+      agreeFunds: number;
+      agreeMark: number | null;
+      /** The firms that advise those funds: many funds of one firm are one opinion. */
+      agreeFirms: number;
       spreadPct: number | null;
       /** Funds left out of median, low, high and spread: their own lots under the label carry several marks. */
       mixedFunds: number;
@@ -1145,7 +1150,15 @@ export interface MarkSummary {
   dispersionFunds: number;
   low: number | null;
   high: number | null;
+  /** The most funds at one mark (within 0.5%) of dispersionFunds, and that mark. */
+  agreeFunds: number;
+  agreeMark: number | null;
+  /** The firms that advise those funds: many funds of one firm are one opinion. */
+  agreeFirms: number;
+  /** Funds with the same mark on 3+ reports in a row while the class median moved over 1%. */
   staleFunds: number;
+  /** The same on exactly 2 reports, funds not already in staleFunds. */
+  repeatedFunds: number;
 }
 
 /** /api/market/marks: the marks of every company in /api/market/top at the same date. */

@@ -65,7 +65,11 @@ const mark = (companyId: number, o: object) => ({
   dispersionFunds: 2,
   low: 10,
   high: 12.5,
+  agreeFunds: 2,
+  agreeMark: 12,
+  agreeFirms: 2,
   staleFunds: 1,
+  repeatedFunds: 0,
   ...o,
 });
 const marks = {
@@ -96,6 +100,26 @@ describe('Market marks', () => {
     expect(text()).toContain('4,275%†');
     expect(text()).not.toContain('25.0%†');
     expect(text()).toContain('+10.0%');
+  });
+
+  it('says how many funds agree when the spread is one fund’s, and which marks have begun to repeat', async () => {
+    const { text } = market('/', {
+      ...marks,
+      results: [
+        mark(1, {
+          dispersionFunds: 14,
+          agreeFunds: 11,
+          agreeMark: 797.18,
+          agreeFirms: 1,
+          staleFunds: 0,
+          repeatedFunds: 1,
+        }),
+        mark(2, { dispersionFunds: 2, agreeFunds: 1, staleFunds: 0, repeatedFunds: 0 }),
+      ],
+    });
+    await waitFor(() => expect(text()).toContain('11 of 14 agree (1 firm)'));
+    expect(text()).toContain('none agree');
+    expect(text().match(/on 2 reports/g)).toHaveLength(1);
   });
 
   it('never joins marks from another data version or date', async () => {

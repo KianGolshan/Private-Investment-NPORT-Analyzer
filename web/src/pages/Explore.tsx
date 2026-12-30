@@ -17,6 +17,7 @@ import {
   num,
   tone,
   splitText,
+  periodText,
 } from '../lib/format';
 import { FirmPicker } from '../scope/FirmPicker';
 import { ScopeBar } from '../scope/ScopeBar';
@@ -152,7 +153,7 @@ export default function Explore() {
   const build = useCallback(
     (t: ChartTheme) => {
       const list = [...shown].reverse();
-      const labels = p?.periods.map(x => x.label + (x.partial ? '*' : '')) ?? [];
+      const labels = p?.periods.map(periodText) ?? [];
       const data: [number, number, number][] = [];
       let lo = Infinity;
       let hi = -Infinity;
@@ -255,7 +256,7 @@ export default function Explore() {
       },
       ...(p?.periods ?? []).map((per, i): Column<Row> => ({
         id: `p${i}`,
-        header: per.label + (per.partial ? '*' : ''),
+        header: periodText(per),
         title: `${per.from} → ${per.to}${per.partial ? ' (part of the period)' : ''}`,
         value: r => r[metric][i],
         num: true,
@@ -299,7 +300,7 @@ export default function Explore() {
         </div>
       </div>
       <div class="row wrap">
-        <ScopeBar supports={{ range: true, filters: ['firm', 'fund'] }} newest={newest} />
+        <ScopeBar supports={{ range: true, filters: ['firm', 'fund'] }} newest={newest} shown={{ from, to }} />
         <CategorySwitch />
         <SectorFilter />
         <FirmPicker />

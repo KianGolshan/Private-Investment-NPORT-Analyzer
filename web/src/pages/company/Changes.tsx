@@ -49,6 +49,7 @@ export default function Changes({ base, sq, subject, name, newest, openPosition 
         <ScopeBar
           supports={{ range: true, asof: false, filters: ['firm', 'fund', 'class', 'kind'] }}
           newest={newest}
+          shown={{ from, to }}
           fundName={opts.fundName}
         />
         <FilterPickers firms={opts.firms} classes={opts.classes} kinds={opts.indirect} />

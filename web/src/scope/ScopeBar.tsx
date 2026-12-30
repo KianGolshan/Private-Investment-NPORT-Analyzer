@@ -24,9 +24,12 @@ export function ScopeBar({
   supports,
   newest,
   fundName,
+  shown,
 }: {
   supports: ScopeSupport;
   newest: string | null;
+  /** The dates a range view reads when none are picked: the boxes show them, never blanks. */
+  shown?: { from: string; to: string };
   /** Label for a fund key chip (the page knows its funds' names). */
   fundName?: (key: string) => string | undefined;
 }) {
@@ -43,8 +46,21 @@ export function ScopeBar({
   };
   // One end alone is not a range and was dropped without a word (UI review
   // 2026-12-28): the other end takes the newest date, or the year before.
-  const setFrom = (from: string) => setScope({ from, to: from ? scope.to || scope.asof || end : '', asof: '' });
-  const setTo = (to: string) => setScope({ from: to ? scope.from || addYears(to, -1) : '', to, asof: '' });
+  // The date shown in the other box stays, when it still makes a range.
+  const from0 = scope.from || shown?.from || '';
+  const to0 = scope.to || shown?.to || '';
+  const setFrom = (from: string) => {
+    const other = scope.to || scope.asof || shown?.to || end;
+    setScope({ from, to: from ? (other > from ? other : end) : '', asof: '' });
+  };
+  const setTo = (to: string) =>
+    setScope({ from: to ? (from0 && from0 < to ? from0 : addYears(to, -1)) : '', to, asof: '' });
+  // Clearing a box that shows the default changes no URL, so nothing would draw it again.
+  const pick = (set: (v: string) => void, now: string) => (e: Event) => {
+    const box = e.target as HTMLInputElement;
+    if (!box.value && !range) box.value = now;
+    else set(box.value);
+  };
   const preset = (years: number | 'all') =>
     setScope({ from: years === 'all' ? FIRST_DATE : addYears(end, -years), to: end, asof: '' });
   const isPreset = (years: number | 'all') =>
@@ -97,8 +113,8 @@ export function ScopeBar({
             aria-label="From (mark date)"
             min={FIRST_DATE}
             max={scope.to || end}
-            value={scope.from}
-            onChange={e => setFrom((e.target as HTMLInputElement).value)}
+            value={from0}
+            onChange={pick(setFrom, from0)}
           />
           <span class="muted">→</span>
           <input
@@ -107,8 +123,8 @@ export function ScopeBar({
             aria-label="To (mark date)"
             min={scope.from || FIRST_DATE}
             max={end}
-            value={scope.to}
-            onChange={e => setTo((e.target as HTMLInputElement).value)}
+            value={to0}
+            onChange={pick(setTo, to0)}
           />
           <div class="seg" role="group" aria-label="Range presets">
             {/* the preset in force shows as pressed (review 2026-10-15 accessibility) */}

@@ -370,7 +370,16 @@ test('markStats: a fund with several lots at one mark is one observation at valu
     { fundKey: 'B', value: 1200, shares: 100 },
     { fundKey: 'C', value: 2000, shares: 100 },
   ]);
-  assert.deepEqual(s, { funds: 3, median: 12, low: 11.5, high: 20, mixedFunds: 0, severalMarks: 0 });
+  assert.deepEqual(s, {
+    funds: 3,
+    median: 12,
+    low: 11.5,
+    high: 20,
+    agreeFunds: 1,
+    agreeMark: 12,
+    mixedFunds: 0,
+    severalMarks: 0,
+  });
   // lots within 0.1% of each other are one mark, not several
   const near = markStats([
     { fundKey: 'A', value: 1000, shares: 100 },
@@ -391,10 +400,28 @@ test('markStats: a fund with several marks under one label is left out, never av
   ];
   const clean = { fundKey: 'T', value: 34470, shares: 1000 }; // another fund at $34.47
   const s = markStats([...skyhawk('A'), ...skyhawk('B'), ...skyhawk('C'), clean]);
-  assert.deepEqual(s, { funds: 1, median: 34.47, low: 34.47, high: 34.47, mixedFunds: 3, severalMarks: 3 });
+  assert.deepEqual(s, {
+    funds: 1,
+    median: 34.47,
+    low: 34.47,
+    high: 34.47,
+    agreeFunds: 1,
+    agreeMark: 34.47,
+    mixedFunds: 3,
+    severalMarks: 3,
+  });
   // every fund mixed: no comparable mark at all, said as null, never 0 or NaN
   const none = markStats([...skyhawk('A'), ...skyhawk('B')]);
-  assert.deepEqual(none, { funds: 0, median: null, low: null, high: null, mixedFunds: 2, severalMarks: 2 });
+  assert.deepEqual(none, {
+    funds: 0,
+    median: null,
+    low: null,
+    high: null,
+    agreeFunds: 0,
+    agreeMark: null,
+    mixedFunds: 2,
+    severalMarks: 2,
+  });
   // Commercial Barge Line "Warrant": preferred warrants $100.81 beside common warrants $0.625
   const barge = markStats([
     { fundKey: 'A', value: 10092593.15, shares: 100115 },
@@ -403,7 +430,16 @@ test('markStats: a fund with several marks under one label is left out, never av
   ]);
   assert.deepEqual([barge.funds, barge.mixedFunds, Math.round(barge.median * 100) / 100], [1, 1, 100.81]);
   // empty input
-  assert.deepEqual(markStats([]), { funds: 0, median: null, low: null, high: null, mixedFunds: 0, severalMarks: 0 });
+  assert.deepEqual(markStats([]), {
+    funds: 0,
+    median: null,
+    low: null,
+    high: null,
+    agreeFunds: 0,
+    agreeMark: null,
+    mixedFunds: 0,
+    severalMarks: 0,
+  });
 });
 
 test('cross-company answers say how they read history; company answers do not need to (F14)', async () => {

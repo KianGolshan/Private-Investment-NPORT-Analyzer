@@ -1,10 +1,11 @@
 import { useCallback, useMemo } from 'preact/hooks';
 import { qs, useApi } from '../../api/client';
 import type { Pivot } from '../../api/types';
-import { firmPath, fundPath, moneyC, moneyDelta, num, tone } from '../../lib/format';
+import { firmPath, fundPath, moneyC, moneyDelta, num, periodText, tone } from '../../lib/format';
 import { FIRST_DATE, ScopeBar } from '../../scope/ScopeBar';
 import { isRange, lastEndOn, periodSpan, scopeParams, useCarry, useParam, useScope } from '../../scope/scope';
 import { Card, Empty, ErrorBox, Loading, Segmented } from '../../ui/bits';
+import { PartialNote } from '../../ui/PartialNote';
 import { Chart } from '../../ui/Chart';
 import { DataTable, type Column } from '../../ui/DataTable';
 import { baseOption, type ChartTheme } from '../../ui/theme';
@@ -74,7 +75,7 @@ export default function Overview({ base, sq, subject, name, newest }: ViewProps)
         legend: { ...b.legend, data: [...stacked.map(s => s.name), 'Funds holding'] },
         grid: { ...b.grid, bottom: 48 },
         tooltip: { ...b.tooltip, valueFormatter: (v: number) => (Math.abs(v) > 10000 ? moneyC(v) : num(v)) },
-        xAxis: { type: 'category', data: p?.periods.map(x => x.label) ?? [], boundaryGap: false, ...b.xAxisDefaults },
+        xAxis: { type: 'category', data: p?.periods.map(periodText) ?? [], boundaryGap: false, ...b.xAxisDefaults },
         yAxis: [
           { type: 'value', ...b.yAxisDefaults, axisLabel: { ...b.yAxisDefaults.axisLabel, formatter: moneyC } },
           { type: 'value', ...b.yAxisDefaults, splitLine: { show: false }, minInterval: 1 },
@@ -162,7 +163,7 @@ export default function Overview({ base, sq, subject, name, newest }: ViewProps)
           : 'Funds that started or stopped filing, and rows with no share count',
     },
   ];
-  const periodText = p ? `${p.periods[i0]?.label ?? ''} – ${p.periods[i1]?.label ?? ''}` : '';
+  const span = p ? `${periodText(p.periods[i0])} – ${periodText(p.periods[i1])}` : '';
 
   return (
     <div class="stack">
@@ -170,6 +171,9 @@ export default function Overview({ base, sq, subject, name, newest }: ViewProps)
         <ScopeBar
           supports={{ range: true, asof: false, filters: ['firm', 'fund', 'class', 'kind'] }}
           newest={newest}
+          shown={
+            p && p.periods[i1] ? { from: i0 > 0 ? p.periods[i0 - 1]!.to : p.from, to: p.periods[i1]!.to } : undefined
+          }
           fundName={opts.fundName}
         />
         <FilterPickers firms={opts.firms} classes={opts.classes} kinds={opts.indirect} />
@@ -216,9 +220,10 @@ export default function Overview({ base, sq, subject, name, newest }: ViewProps)
             ) : (
               <Empty>No holdings in this scope.</Empty>
             )}
+            <PartialNote pivot={p} />
           </Card>
           <Card
-            title={`By ${by}, ${periodText}`}
+            title={`By ${by}, ${span}`}
             actions={<span class="muted small">{p.label}; firms count a co-advised fund for each</span>}
             flush
           >

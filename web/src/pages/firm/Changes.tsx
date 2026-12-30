@@ -65,7 +65,7 @@ export function FirmChanges({
   return (
     <div class="stack">
       <div class="row wrap">
-        <ScopeBar supports={{ range: true }} newest={newest} />
+        <ScopeBar supports={{ range: true }} newest={newest} shown={d ? { from: d.since, to: d.until } : undefined} />
         <select
           class="input"
           aria-label="Kind of change"

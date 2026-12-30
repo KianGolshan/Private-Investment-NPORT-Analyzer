@@ -74,6 +74,14 @@ export const num = (v: number | null | undefined) => (bad(v) ? '—' : int.forma
 export const count = (n: number | null | undefined, one: string, many = `${one}s`) =>
   `${num(n ?? 0)} ${n === 1 ? one : many}`;
 
+/** How many of the funds compared share one mark, and from how many firms: "11 of 14 agree (1 firm)". */
+export const agreeText = (agree: number, of: number, firms: number) =>
+  agree > 1 ? `${num(agree)} of ${num(of)} agree${firms ? ` (${count(firms, 'firm')})` : ''}` : 'none agree';
+
+/** A calendar period's label, with * when the data covers only part of it. */
+export const periodText = (p: { label: string; partial: boolean } | undefined) =>
+  p ? p.label + (p.partial ? '*' : '') : '';
+
 export const signedNum = (v: number | null | undefined) =>
   bad(v) ? '—' : v === 0 ? '0' : (v > 0 ? '+' : '−') + int.format(Math.abs(v));
 

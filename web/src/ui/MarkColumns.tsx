@@ -1,5 +1,5 @@
 import type { MarkSummary } from '../api/types';
-import { count, money, num, pct, plainPct, tone } from '../lib/format';
+import { agreeText, count, money, num, pct, plainPct, tone } from '../lib/format';
 import type { Column } from './DataTable';
 
 /** Said under a table with a Spread column: what the dagger means. */
@@ -53,7 +53,8 @@ export function markColumns<T>(of: (row: T) => MarkSummary | undefined): Column<
     {
       id: 'spread',
       header: 'Spread',
-      title: 'How far apart funds mark the same class on the same date: highest mark / lowest mark − 1',
+      title:
+        'How far apart funds mark the same class on the same date: highest mark / lowest mark − 1. One fund can make it wide, so it also says how many funds agree (within 0.5%)',
       value: r => of(r)?.dispersionPct,
       num: true,
       render: r => {
@@ -65,6 +66,11 @@ export function markColumns<T>(of: (row: T) => MarkSummary | undefined): Column<
           >
             {plainPct(m.dispersionPct)}
             {m.classIsGeneral && m.dispersionPct > 0 ? '†' : ''}
+            {m.agreeFunds < m.dispersionFunds && (
+              <span class="muted small cell-note" title={m.agreeFunds > 1 ? `at ${money(m.agreeMark)}` : undefined}>
+                {agreeText(m.agreeFunds, m.dispersionFunds, m.agreeFirms)}
+              </span>
+            )}
           </span>
         );
       },
@@ -72,15 +78,30 @@ export function markColumns<T>(of: (row: T) => MarkSummary | undefined): Column<
         { header: 'Lowest mark', value: r => of(r)?.low },
         { header: 'Highest mark', value: r => of(r)?.high },
         { header: 'Funds compared', value: r => of(r)?.dispersionFunds },
+        { header: 'Funds that agree (within 0.5%)', value: r => of(r)?.agreeFunds },
+        { header: 'Firms that advise them', value: r => of(r)?.agreeFirms },
+        { header: 'Mark they agree on', value: r => of(r)?.agreeMark },
         { header: 'Class name is general', value: r => of(r)?.classIsGeneral },
       ],
     },
     {
       id: 'stale',
       header: 'Stale marks',
-      title: 'Funds that repeated the same mark for three or more reports while the class’s median moved more than 1%',
+      title:
+        'Funds that repeated the same mark for three or more reports while the class’s median moved more than 1%. Below it: funds that have repeated it on two',
       value: r => of(r)?.staleFunds,
       num: true,
+      render: r => {
+        const m = of(r);
+        if (!m) return '—';
+        return (
+          <>
+            {num(m.staleFunds)}
+            {m.repeatedFunds > 0 && <span class="muted small cell-note">+{num(m.repeatedFunds)} on 2 reports</span>}
+          </>
+        );
+      },
+      exportAs: [{ header: 'Funds with the same mark on 2 reports', value: r => of(r)?.repeatedFunds }],
     },
   ];
 }

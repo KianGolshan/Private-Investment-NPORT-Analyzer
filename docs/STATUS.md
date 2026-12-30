@@ -4,10 +4,11 @@
 (sectors, v2.4.0) and P13. Vantage is live at **https://vantage-kian.duckdns.org** (Oracle Cloud Always Free VM on Pay
 As You Go, DuckDNS, HTTPS from Caddy, nightly SEC refresh, auto-deploy of every green commit on `main`;
 [DEPLOY.md](DEPLOY.md)). **`main` is protected:** changes go through a pull request with the CI checks green
-(`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). The [backlog review](reviews/2026-12-28-backlog.md) (49 new companies, 28 links, generation 120 locally) is merged (PR #71). The seven UI fixes are merged (PR #72). Market's mark columns and the Funds page are merged (PR #73). Explore by sector is merged (PR #74). Waiting on
+(`archive/v1` keeps v1). The weekly reviews through 2026-12-28 are live (PR #65; [notes](reviews/LOG.md)). The [backlog review](reviews/2026-12-28-backlog.md) (49 new companies, 28 links, generation 120 locally) is merged (PR #71). The seven UI fixes are merged (PR #72). Market's mark columns and the Funds page are merged (PR #73). Explore by sector is merged (PR #74). The full audit is merged (PR #75). Mark and date clarity is in review (branch `mark-date-clarity`). Waiting on
 the user: the Oracle security-list rule for SSH (DEPLOY.md 1A.6). Not started or deferred by choice: P7 (MCP server),
 P8's 30-night checkpoint. Next: the user's instructions.
-**The live site runs PR #74's build (`caddd28`)**, generation 122, smoke 17 of 17 (checked 2026-12-28 after the merge).
+**The live site ran PR #74's build (`caddd28`)**, generation 124, smoke 17 of 17, on 2026-12-30 just before PR #75's checks finished
+(`2abe2e6`, green); its deploy is not confirmed yet: `/healthz` names the build.
 
 ## Phase tracker
 
@@ -68,6 +69,21 @@ tag **`v1-archive`** (and branch `archive/v1`).
 On the server: `sudo vantage-run npm run doctor`; timers `vantage-nightly` (06:15 New York), `vantage-monthly` (3rd),
 `vantage-autodeploy` (5 min), `vantage-duckdns`. Units come from `setup.sh`, not from deploys; the live server also
 has `/etc/systemd/system/vantage-{nightly,monthly}.service.d/memory.conf` (5 GB cap, 3 GB heap; 2026-10-14).
+
+## Where things stand (2026-12-30, mark and date clarity: branch `mark-date-clarity`)
+
+- **Asked:** a full test of the analytics and of how clearly they are laid out, then "build the fixes" (the first four findings).
+- **Done:**
+  - Spread says how many funds share a mark (within 0.5%) and from how many firms: Anthropic Series H-1 55.6%, "11 of 14 agree
+    (1 firm)" (F88, trap 80). The Marks tab has the same in "Funds that agree". `agreement` in `lib/services/classes.js`.
+  - Stale marks still means three or more reports; below it, funds with the same mark on two. The Marks tab lists both.
+  - Date boxes show the dates a view reads when none are picked (`shown` on `ScopeBar`); changing one keeps the other.
+  - The company, firm and fund overview charts mark an unfinished quarter with `*` and say to when it runs.
+- **Tests:** 583 offline (579 pass, 4 skipped, 0 fail), web 107 of 107, lint, Prettier and build clean; checked in the app on
+  generation 120 at 1440 and 375 px; the 14 filings behind F88 re-read on raw EDGAR. Not run here: e2e (CI runs it), LIVE, a refresh.
+- **Open:** searching a sector or theme name ("AI") finds nothing; the class filter lists one name in several spellings; a fund's
+  chart draws a "Funds holding" line that is always 1; the last What's new column is cut at 1440 px; on phones, tables start low.
+- **Next prompt:** "better search" (after the merge), or "delete the merged branches".
 
 ## Where things stand (2026-12-28, full audit: branch `full-audit-2026-12-28`)
 

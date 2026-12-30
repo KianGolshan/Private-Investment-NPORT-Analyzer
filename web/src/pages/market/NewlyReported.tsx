@@ -92,7 +92,7 @@ export default function NewlyReported() {
         <span class="spacer" />
         <CategorySwitch />
         <SectorFilter />
-        <ScopeBar supports={{ range: true }} newest={newest} />
+        <ScopeBar supports={{ range: true }} newest={newest} shown={{ from, to }} />
       </div>
       <ErrorBox error={n.error} />
       {n.loading && !d && <Loading rows={6} />}

@@ -131,6 +131,45 @@ test('marks: the spread is the class’s own at one mark date, and stale funds a
   assert.ok(compared > 0);
 });
 
+test('agreement: the largest group within 0.5%, from none to all, and ties go to the middle', () => {
+  const classes = require('../lib/services/classes');
+  const agreement = prices => classes.agreement(prices.map((price, i) => ({ fundKey: `f${i}`, price })));
+  assert.deepEqual(agreement([]), { agreeFunds: 0, agreeMark: null });
+  assert.deepEqual(agreement([10]), { agreeFunds: 1, agreeMark: 10 });
+  assert.deepEqual(agreement([10, 20]), { agreeFunds: 1, agreeMark: 10 });
+  assert.deepEqual(agreement([100, 100.4, 100.6]), { agreeFunds: 2, agreeMark: 100.5 }); // not a chain of near marks
+  // the case it is for (F88): Anthropic Series H-1 at 2026-10-31, in any order
+  const h1 = [916.45, ...Array(11).fill(797.18), 589.01, 916.45];
+  assert.deepEqual(agreement(h1), { agreeFunds: 11, agreeMark: 797.18 });
+  // eleven funds of one firm are one firm's mark, not eleven opinions
+  const firmsOf = k => (k === 'x' ? [{ id: 8 }] : [{ id: 3 }]);
+  const one = [797.18, 797.18, 797.18].map((price, i) => ({ fundKey: `f${i}`, price }));
+  assert.equal(classes.agreement([...one, { fundKey: 'x', price: 916.45 }], firmsOf).agreeFirms, 1);
+  assert.equal(classes.agreement([...one, { fundKey: 'x', price: 797.18 }], firmsOf).agreeFirms, 2);
+  assert.equal(classes.agreement([], firmsOf).agreeFirms, 0);
+  // two funds at each of three marks: the group nearest the median of all, not the lowest
+  assert.deepEqual(agreement([10, 10, 20, 20, 90, 90]), { agreeFunds: 2, agreeMark: 20 });
+});
+
+test('marks: funds that agree and marks repeated on two reports, recounted from the Marks tab', () => {
+  let split = 0;
+  let repeated = 0;
+  for (const date of DATES)
+    for (const r of marketMarks(db, { date }).results) {
+      assert.ok(r.agreeFunds <= r.dispersionFunds && r.agreeFunds >= (r.dispersionFunds ? 1 : 0));
+      if (r.agreeMark != null) assert.ok(r.agreeMark >= r.low && r.agreeMark <= r.high);
+      if (r.dispersionFunds && r.high <= r.low * 1.005) assert.equal(r.agreeFunds, r.dispersionFunds);
+      if (r.agreeFunds > 1 && r.agreeFunds < r.dispersionFunds) split++;
+      const at = min => staleMarks(db, { companyId: r.companyId }, { asOf: date, minReports: min }).stale;
+      const stale = new Set(at(3).map(x => x.fundKey));
+      const two = new Set(at(2).map(x => x.fundKey));
+      assert.equal(r.staleFunds, stale.size);
+      assert.equal(r.repeatedFunds, [...two].filter(k => !stale.has(k)).length, `${r.companyId} ${date}`);
+      repeated += r.repeatedFunds;
+    }
+  assert.ok(split > 0 && repeated > 0, 'the fixture holds both cases');
+});
+
 test('marks: a class named only by its kind is flagged, a series is not', () => {
   const rows = DATES.flatMap(date => marketMarks(db, { date }).results).filter(r => r.mainClass);
   const flag = c => rows.filter(r => r.mainClass === c).map(r => r.classIsGeneral);
