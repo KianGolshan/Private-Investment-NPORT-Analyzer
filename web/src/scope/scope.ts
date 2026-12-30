@@ -133,6 +133,13 @@ export function patchScope(raw: Scope, patch: Partial<Scope>): Scope {
 
 const searchOf = (url: string | undefined) => (url?.includes('?') ? url.slice(url.indexOf('?')) : '');
 
+/**
+ * The query string now. A setter starts from this, never from the one its render saw:
+ * a chart keeps a handler across renders, and Explore's heatmap put back the metric
+ * chosen before the last change (audit 2026-12-28).
+ */
+const currentSearch = () => window.location.search;
+
 /** carry() bound to the scope in the URL. */
 export function useCarry(): (href: string, opts?: { filters?: boolean }) => string {
   const search = searchOf(useLocation().url);
@@ -145,8 +152,9 @@ export function useScope(): [Scope, (patch: Partial<Scope>, opts?: { replace?: b
   const search = loc.url.includes('?') ? loc.url.slice(loc.url.indexOf('?')) : '';
   const raw = parseScope(search);
   const set = (patch: Partial<Scope>, opts: { replace?: boolean } = {}) => {
-    const next = patchScope(raw, patch);
-    const others = new URLSearchParams(search.slice(1));
+    const now = currentSearch();
+    const next = patchScope(parseScope(now), patch);
+    const others = new URLSearchParams(now);
     loc.route(loc.path + scopeQuery(next, others), opts.replace);
   };
   return [viewScope(raw), set];
@@ -159,7 +167,7 @@ export function useParam(name: string): [string, (v: string, opts?: { replace?: 
   const sp = new URLSearchParams(search);
   const value = sp.get(name) || '';
   const set = (v: string, opts: { replace?: boolean } = {}) => {
-    const next = new URLSearchParams(search);
+    const next = new URLSearchParams(currentSearch());
     if (v) next.set(name, v);
     else next.delete(name);
     const q = next.toString();
@@ -185,12 +193,11 @@ export function scopeParams(
   return out;
 }
 
-/** Sets several URL params in one step (two useParam setters in a row would each start from the old URL). */
+/** Sets several URL params in one step: one history entry, one render. */
 export function useSetParams(): (patch: Record<string, string>, opts?: { replace?: boolean }) => void {
   const loc = useLocation();
-  const search = loc.url.includes('?') ? loc.url.slice(loc.url.indexOf('?') + 1) : '';
   return (patch, opts = {}) => {
-    const next = new URLSearchParams(search);
+    const next = new URLSearchParams(currentSearch());
     for (const [k, v] of Object.entries(patch)) {
       if (v) next.set(k, v);
       else next.delete(k);

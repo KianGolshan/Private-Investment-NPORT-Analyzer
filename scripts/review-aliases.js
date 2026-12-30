@@ -12,6 +12,8 @@
 const path = require('path');
 const { runReviewImport } = require('../lib/entities/review-import');
 const { runJob } = require('../lib/warehouse/job');
+const { openWarehouseReadOnly } = require('../lib/warehouse/db');
+const { goldenDrift } = require('./smoke');
 
 // A warehouse job of kind 'curation' (lib/warehouse/job.js), like the admin
 // job: never beside a refresh or another import, published whole or not at all.
@@ -28,9 +30,27 @@ async function main() {
   console.log(`published generation ${r.generation} in ${((Date.now() - t) / 1000).toFixed(1)} s`);
 }
 
+// After the import is published, never a reason to fail it: the deploy check's numbers it moved.
+function reportDrift() {
+  try {
+    const db = openWarehouseReadOnly();
+    try {
+      const moved = goldenDrift(db);
+      if (!moved.length) return;
+      console.warn('This import moves numbers the deploy check expects. Verify them on EDGAR, then update');
+      console.warn('GOLDENS in scripts/smoke.js in the same pull request, or the deploy rolls back:');
+      for (const line of moved) console.warn(`  ${line}`);
+    } finally {
+      db.close();
+    }
+  } catch (err) {
+    console.warn(`the deploy check's numbers were not compared: ${err.message}`);
+  }
+}
+
 // Exit 75 (EX_TEMPFAIL) when another job holds the lock: nothing changed and the
 // same import can run later (deploy.sh tries again; review M6). Any other failure: 1.
-main().catch(err => {
+main().then(reportDrift, err => {
   const code = err.busy ? 75 : 1;
   console.error(`review import ${err.busy ? 'waiting' : 'failed'}: ${err.message}`);
   process.exitCode = code;

@@ -16,7 +16,7 @@ const { tmpDir } = require('./helpers/tmp');
 
 const { openWarehouse } = require('../lib/warehouse/db');
 const { ingestBulkZip } = require('../lib/warehouse/bulk-ingest');
-const { ingestDelta, parseFormIndex, indexQuarters, defaultSince } = require('../lib/warehouse/delta');
+const { ingestDelta, parseFormIndex, indexQuarters, defaultSince, secGet } = require('../lib/warehouse/delta');
 const { filingQuarter } = require('../lib/warehouse/listing-evidence');
 const { downloadQuarter } = require('../lib/warehouse/bulk-source');
 const { refresh, claimRun, republishedQuarters, STALE_RUN_MS } = require('../lib/warehouse/refresh');
@@ -258,13 +258,27 @@ test('ingestDelta: a dropped connection (real: EPIPE / stalled socket) is retrie
   });
   nock(SEC)
     .get(`/Archives/edgar/data/${entry.cik}/${flaky.replace(/-/g, '')}/primary_doc.xml`)
-    .replyWithError({ code: 'EPIPE', message: 'write EPIPE' })
+    // a real Error: nock never delivers a plain object, so this waited out the 60 s timeout instead
+    .replyWithError(Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }))
     .get(`/Archives/edgar/data/${entry.cik}/${flaky.replace(/-/g, '')}/primary_doc.xml`)
     .reply(200, fs.readFileSync(path.join(BULK, 'xml', `${flaky}.xml`), 'utf8'));
   const stats = await ingestDelta(db, { since: '2026-04-01', until: '2026-06-30' });
   assert.equal(stats.failed, 0);
   assert.equal(stats.loaded, 8);
   db.close();
+});
+
+test('secGet: a stalled download times out and is asked again; a dropped one too, three times at most', async () => {
+  const dropped = Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' });
+  nock(SEC).get('/stall').delay(2000).reply(200, 'late').get('/stall').reply(200, 'second');
+  // side by side: each waits for its own retry (2 s, and 2 s + 8 s)
+  const [stalled, failed] = await Promise.all([
+    secGet(`${SEC}/stall`, { timeout: 200 }),
+    (nock(SEC).get('/gone').times(3).replyWithError(dropped), secGet(`${SEC}/gone`).catch(err => err)),
+  ]);
+  assert.equal(stalled, 'second');
+  assert.equal(failed.code, 'ECONNRESET');
+  assert.ok(nock.isDone(), 'three requests, no fourth');
 });
 
 test('ingestDelta: a truncated primary_doc.xml falls back to the full submission text', async () => {

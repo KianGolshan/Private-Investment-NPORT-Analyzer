@@ -48,12 +48,11 @@ export function moneyC(v: number | null | undefined): string {
   if (a >= 1e9 || rounds(1e6, 1)) return `${sign}$${(a / 1e9).toFixed(2)}B`;
   if (a >= 1e6 || rounds(1e3, 1)) return `${sign}$${(a / 1e6).toFixed(1)}M`;
   if (a >= 1e3 || rounds(1, 0)) return `${sign}$${(a / 1e3).toFixed(1)}K`;
-  return `${sign}$${a.toFixed(0)}`;
+  return a < 0.5 ? '$0' : `${sign}$${a.toFixed(0)}`; // no sign on an amount that rounds to $0
 }
 
 /** Signed compact dollars for changes: +$150.0M, −$2.1M. */
-export const moneyDelta = (v: number | null | undefined) =>
-  bad(v) ? '—' : v === 0 ? '$0' : (v > 0 ? '+' : '') + moneyC(v);
+export const moneyDelta = (v: number | null | undefined) => (bad(v) ? '—' : (v >= 0.5 ? '+' : '') + moneyC(v));
 
 // The clean split ratios lib/analytics/splits.js knows; any other factor it returns
 // is a filer restating the holding in other units at the same value (trap 63).

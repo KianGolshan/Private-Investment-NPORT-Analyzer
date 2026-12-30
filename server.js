@@ -1,7 +1,7 @@
 require('dotenv').config();
 const path = require('path');
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const { openWarehouseReadOnly } = require('./lib/warehouse/db');
 const { warehouseRouter, apiNotFound } = require('./lib/api/warehouse');
 const { adminRouter, adminEnabled, isLocalRequest } = require('./lib/api/admin');
