@@ -117,7 +117,7 @@ export default function Movers() {
         <span class="spacer" />
         <CategorySwitch />
         <SectorFilter />
-        <ScopeBar supports={{ range: true }} newest={newest} />
+        <ScopeBar supports={{ range: true }} newest={newest} shown={{ from, to }} />
         <label class="row small">
           <input
             type="checkbox"

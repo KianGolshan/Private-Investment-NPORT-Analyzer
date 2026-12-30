@@ -2,13 +2,15 @@
 
 Releases of the public site. Detail lives in [docs/STATUS.md](docs/STATUS.md) and its archive.
 
-## Since v2.4.2 (no version number yet), to 2026-12-28
+## Since v2.4.2 (no version number yet), to 2026-12-30
 
 - **Cost basis:** what funds paid, from N-CSR reports, beside their marks (P15).
 - **New pages and filters:** every fund ranked (`/funds`), marks for every company on Market, Explore by sector, and who
   holds each sector.
 - **Data:** 1,317 private operating companies after the reviews; units restated are no longer read as trades; rights to later
   payments are their own class.
+- **Clearer marks and dates:** a spread says how many funds, from how many firms, agree on one mark; marks repeated on two
+  reports show beside stale ones; date boxes show the range in use; an unfinished quarter has a `*`.
 - **Fixes:** dates kept in links, the mouse wheel no longer changes a chart's dates, and an Explore heatmap cell opens the
   metric on screen.
 

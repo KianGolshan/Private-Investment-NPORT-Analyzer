@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'preact/hooks';
 import { qs, useApi } from '../../api/client';
 import type { ClassesAsOf, Envelope, FirmRef, Leadership, MarkSeries } from '../../api/types';
-import { firmPath, fundPath, longDate, money, num, pct } from '../../lib/format';
+import { count, firmPath, fundPath, longDate, money, num, pct } from '../../lib/format';
 import { ScopeBar } from '../../scope/ScopeBar';
 import { useCarry, scopeParams, useParam, useScope } from '../../scope/scope';
 import { Card, Empty, ErrorBox, FilingRef, Loading } from '../../ui/bits';
@@ -48,7 +48,8 @@ export default function Marks({ base, sq, name, newest }: ViewProps) {
   const lead = useApi<Leadership>(
     `${base}/leadership${qs({ instrument: cls, ...sq, ...scopeParams(scope, ['kind']) })}`
   );
-  const stale = useApi<Stale>(`${base}/stale${qs({ date: scope.asof, ...sq, ...filters })}`);
+  // from two reports: three or more is "stale" on Market and the tracked list
+  const stale = useApi<Stale>(`${base}/stale${qs({ min: 2, date: scope.asof, ...sq, ...filters })}`);
   const m = marks.data;
 
   const shownClasses = useMemo(() => {
@@ -362,6 +363,23 @@ export default function Marks({ base, sq, name, newest }: ViewProps) {
                 title: 'High against low at the same mark date, as filed',
               },
               {
+                id: 'agree',
+                header: 'Funds that agree',
+                value: r => r.agreeFunds,
+                num: true,
+                render: r =>
+                  r.funds < 2
+                    ? '—'
+                    : r.agreeFunds > 1
+                      ? `${num(r.agreeFunds)} of ${num(r.funds)} at ${money(r.agreeMark)}${r.agreeFirms ? ` (${count(r.agreeFirms, 'firm')})` : ''}`
+                      : 'none',
+                title: 'The most funds at one mark, within 0.5%. One fund alone can make the spread wide',
+                exportAs: [
+                  { header: 'Mark they agree on', value: r => r.agreeMark },
+                  { header: 'Firms that advise them', value: r => r.agreeFirms },
+                ],
+              },
+              {
                 id: 'firms',
                 header: 'Firms',
                 value: r => r.firms.map(f => f.name).join('; '),
@@ -426,8 +444,13 @@ export default function Marks({ base, sq, name, newest }: ViewProps) {
       )}
       {stale.data && stale.data.stale.length > 0 && (
         <Card
-          title={`Stale marks (${stale.data.stale.length})`}
-          actions={<span class="muted small">the same mark for 3+ filings while the class median moved over 1%</span>}
+          title={`Repeated marks (${stale.data.stale.length})`}
+          actions={
+            <span class="muted small">
+              the same mark on 2 or more filings in a row while the class median moved over 1%; 3 or more counts as
+              stale ({num(stale.data.stale.filter(s => s.reports >= 3).length)} here)
+            </span>
+          }
           flush
         >
           <DataTable
@@ -467,7 +490,7 @@ export default function Marks({ base, sq, name, newest }: ViewProps) {
             rows={stale.data.stale}
             rowKey={s => `${s.fundKey}:${s.instrument}`}
             sort={{ id: 'reports', desc: true }}
-            exportName={`${name}-stale-marks`}
+            exportName={`${name}-repeated-marks`}
           />
         </Card>
       )}

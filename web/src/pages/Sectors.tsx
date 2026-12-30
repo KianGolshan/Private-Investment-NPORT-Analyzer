@@ -76,7 +76,11 @@ export default function Sectors() {
         </div>
         <span class="spacer" />
         {tab === 'holdings' && <KnownSwitch asof={scope.asof} />}
-        <ScopeBar supports={tab === 'holdings' ? { asof: true } : { range: true }} newest={newest} />
+        <ScopeBar
+          supports={tab === 'holdings' ? { asof: true } : { range: true }}
+          newest={newest}
+          shown={{ from, to }}
+        />
       </div>
       <div class="row wrap">
         <Segmented

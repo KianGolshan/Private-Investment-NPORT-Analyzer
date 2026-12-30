@@ -2,11 +2,12 @@ import { BASIS } from '../../ui/Basis';
 import { useCallback, useMemo } from 'preact/hooks';
 import { qs, useApi } from '../../api/client';
 import type { Bridge, Pivot } from '../../api/types';
-import { companyPath, longDate, moneyC, moneyDelta, num, sectorPath, share, tone } from '../../lib/format';
+import { companyPath, longDate, moneyC, moneyDelta, num, periodText, sectorPath, share, tone } from '../../lib/format';
 import { FIRST_DATE, ScopeBar } from '../../scope/ScopeBar';
 import { isRange, lastEndOn, periodSpan, useCarry, useParam, useScope, windowOf } from '../../scope/scope';
 import { Card, Empty, ErrorBox, Loading, Segmented } from '../../ui/bits';
 import { BridgeView, PeriodEffects } from '../../ui/BridgeView';
+import { PartialNote } from '../../ui/PartialNote';
 import { Chart } from '../../ui/Chart';
 import { DataTable, type Column } from '../../ui/DataTable';
 import { baseOption, type ChartTheme } from '../../ui/theme';
@@ -85,7 +86,7 @@ export function BookOverview({ who, name, newest }: { who: Who; name: string; ne
         legend: { ...b.legend, data: [...stacked.map(s => s.name), 'Companies held', 'Funds holding'] },
         grid: { ...b.grid, bottom: 48 },
         tooltip: { ...b.tooltip, valueFormatter: (v: number) => (Math.abs(v) > 10000 ? moneyC(v) : num(v)) },
-        xAxis: { type: 'category', data: p?.periods.map(x => x.label) ?? [], boundaryGap: false, ...b.xAxisDefaults },
+        xAxis: { type: 'category', data: p?.periods.map(periodText) ?? [], boundaryGap: false, ...b.xAxisDefaults },
         yAxis: [
           { type: 'value', ...b.yAxisDefaults, axisLabel: { ...b.yAxisDefaults.axisLabel, formatter: moneyC } },
           { type: 'value', ...b.yAxisDefaults, splitLine: { show: false }, minInterval: 1 },
@@ -178,7 +179,11 @@ export function BookOverview({ who, name, newest }: { who: Who; name: string; ne
   return (
     <div class="stack">
       <div class="row wrap">
-        <ScopeBar supports={{ range: true, asof: false }} newest={newest} />
+        <ScopeBar
+          supports={{ range: true, asof: false }}
+          newest={newest}
+          shown={{ from: FIRST_DATE, to: scope.asof || newest || '' }}
+        />
         <span class="spacer" />
         <Segmented
           label="Period"
@@ -206,19 +211,20 @@ export function BookOverview({ who, name, newest }: { who: Who; name: string; ne
           ) : (
             <Empty>No private-company holdings.</Empty>
           )}
+          <PartialNote pivot={p} />
         </Card>
       )}
       {!range && (
         <span class="muted small">
-          The bridge covers the year to {scope.asof ? longDate(scope.asof) : 'the newest mark date'}; drag the slider or
-          pick a range.
+          No range picked: the chart above and the company table cover all dates; the bridge and the sector table cover
+          the year to {scope.asof ? longDate(scope.asof) : 'the newest mark date'}.
         </span>
       )}
       {bridge.data && <BridgeView bridge={bridge.data} name={name} />}
       {effects.data && <PeriodEffects pivot={effects.data} name={name} />}
       {bySector.data && bySector.data.results.length > 0 && <SectorMix pivot={bySector.data} name={name} />}
       {p && (
-        <Card title={`By company, ${p.periods[i0]?.label ?? ''} – ${p.periods[i1]?.label ?? ''}`} flush>
+        <Card title={`By company, ${periodText(p.periods[i0])} – ${periodText(p.periods[i1])}`} flush>
           <DataTable
             basis={BASIS}
             source={p}

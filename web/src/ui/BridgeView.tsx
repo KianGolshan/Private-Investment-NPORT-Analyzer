@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'preact/hooks';
 import type { Bridge, Pivot } from '../api/types';
-import { count, escapeHtml, moneyC, moneyDelta, num, tone } from '../lib/format';
+import { count, escapeHtml, moneyC, moneyDelta, num, periodText, tone } from '../lib/format';
 import { Card, Kpi } from './bits';
 import { Chart } from './Chart';
 import { DataTable } from './DataTable';
@@ -187,7 +187,7 @@ export function PeriodEffects({ pivot: p, name }: { pivot: Pivot; name: string }
         tooltip: { ...base0.tooltip, axisPointer: { type: 'shadow' }, valueFormatter: (v: number) => moneyDelta(v) },
         xAxis: {
           type: 'category',
-          data: p.periods.map(x => x.label + (x.partial ? '*' : '')),
+          data: p.periods.map(periodText),
           ...base0.xAxisDefaults,
         },
         yAxis: {

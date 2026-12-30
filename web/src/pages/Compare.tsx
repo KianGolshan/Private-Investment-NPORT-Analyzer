@@ -263,7 +263,7 @@ export default function Compare() {
           ]}
         />
         <span class="spacer" />
-        <ScopeBar supports={{ range: true }} newest={newest} />
+        <ScopeBar supports={{ range: true }} newest={newest} shown={{ from, to }} />
       </div>
       {cleared && !keys.length && cleared.rows !== rows && (
         <p class="muted small" role="status" style={{ margin: 0 }}>

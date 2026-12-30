@@ -541,7 +541,8 @@ curation and code revisions) and `job` (the last job's state). A retired firm id
 /api/entities/:issuerKey[/…same views]           unreviewed names; a resolved key answers 301
 /api/market/top?date=&tracked=1&limit=           private companies as of D (default 100, at most 5,000)
 /api/market/marks?date=                          every company of /market/top: most-held class, median, 12-month change,
-                                                 spread, stale funds (dashboard.js markSummary, as the tracked list)
+                                                 spread, funds and firms that agree, stale and repeated marks
+                                                 (dashboard.js markSummary, as the tracked list)
 /api/market/funds?date=&category=&sector=&known=1   every fund with private holdings, each once, by value
 /api/market/countries?date=   /api/market/tracked?date=   /api/feed?since=&until=&all=1
 /api/firms?date=&q=   /api/firms/:id?date=   /api/firms/:id/marks/:companyId

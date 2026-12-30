@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'preact/hooks';
 import { qs, useApi } from '../../api/client';
 import type { CompanyHistory } from '../../api/types';
 import { escapeHtml, fundPath, money, moneyC, moneyDelta, num } from '../../lib/format';
-import { ScopeBar } from '../../scope/ScopeBar';
+import { FIRST_DATE, ScopeBar } from '../../scope/ScopeBar';
 import { useCarry, isRange, scopeParams, useParam, useScope } from '../../scope/scope';
 import { Card, Empty, ErrorBox, Loading, Segmented } from '../../ui/bits';
 import { Chart } from '../../ui/Chart';
@@ -264,6 +264,7 @@ export default function Positions({ base, sq, name, newest, openPosition }: View
         <ScopeBar
           supports={{ range: true, asof: false, filters: ['firm', 'fund', 'class', 'kind'] }}
           newest={newest}
+          shown={{ from: FIRST_DATE, to: scope.asof || newest || '' }}
           fundName={opts.fundName}
         />
         <FilterPickers firms={opts.firms} classes={opts.classes} kinds={opts.indirect} />
